@@ -3,6 +3,7 @@ import { ArrowRight, Check, Store } from 'lucide-react';
 import { getPublicSupabaseClient } from '@/lib/supabase';
 import { formatInr, resolveCategoryPhoto } from '@/lib/format';
 import { BrandMark } from '@/components/ui';
+import { MotionReveal } from '@/components/MotionReveal';
 import {
   ExploreCatalogueGrid,
   InteractiveStoryAndOptimizer,
@@ -63,15 +64,15 @@ export default async function HomePage() {
         {/* 1. Editorial Hero */}
         <section className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="min-w-0 space-y-6 lg:col-span-5">
-            <h1 className="font-[family-name:var(--font-display)] text-[2.65rem] font-semibold leading-[1.04] tracking-tight text-[var(--color-primary)] sm:text-5xl lg:text-[3.75rem]">
+            <h1 className="gp-stagger-1 font-[family-name:var(--font-display)] text-[2.65rem] font-semibold leading-[1.04] tracking-tight text-[var(--color-primary)] sm:text-5xl lg:text-[3.75rem]">
               Your home, always stocked.
             </h1>
 
-            <p className="max-w-md text-base leading-relaxed text-[var(--color-muted-foreground)] sm:text-lg">
+            <p className="gp-stagger-2 max-w-md text-base leading-relaxed text-[var(--color-muted-foreground)] sm:text-lg">
               Know what you need, stay within your grocery budget, and shop from your neighbourhood kirana without the everyday hassle.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <div className="gp-stagger-3 flex flex-wrap items-center gap-3.5 pt-1">
               <Link
                 href="/login"
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-[#F8F6EF] hover:bg-[var(--color-secondary)]"
@@ -99,7 +100,7 @@ export default async function HomePage() {
           </div>
 
           {/* Editorial Hero Photograph + Calm Floating Basket Peek */}
-          <div className="relative min-w-0 lg:col-span-7">
+          <div className="gp-stagger-4 relative min-w-0 lg:col-span-7">
             <div className="overflow-hidden rounded-[1.75rem] border border-[var(--color-border)] bg-[#EAE6DA] shadow-[0_24px_60px_rgba(18,61,43,0.09)]">
               <img
                 src="/images/hero-pantry.webp"
@@ -147,6 +148,7 @@ export default async function HomePage() {
         </section>
 
         {/* 2. Problem & Benefits — Asymmetric Photo + Hairline Typography */}
+        <MotionReveal>
         <section className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="min-w-0 lg:col-span-6">
             <div className="overflow-hidden rounded-[1.5rem] border border-[var(--color-border)] bg-[#EAE6DA]">
@@ -195,8 +197,10 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+        </MotionReveal>
 
         {/* 3. How It Works — 3 Simple Steps on Soft Sage */}
+        <MotionReveal>
         <section
           id="how-it-works"
           className="scroll-mt-24 rounded-[2rem] bg-[#DDE9D7]/55 px-6 py-10 sm:px-10 sm:py-12"
@@ -239,23 +243,29 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+        </MotionReveal>
 
         {/* 4. Interactive Product Showcase (Existing Real Calculation + Data) */}
+        <MotionReveal>
         <InteractiveStoryAndOptimizer
           products={products}
           merchantName={merchantName}
           freeDeliveryAbovePaise={freeDeliveryPaise}
         />
+        </MotionReveal>
 
         {/* 5. Live Grocery Catalogue */}
+        <MotionReveal>
         <ExploreCatalogueGrid
           products={products}
           merchantName={merchantName}
           locality={locality}
           freeDeliveryAbovePaise={freeDeliveryPaise}
         />
+        </MotionReveal>
 
         {/* 6. For Households and Neighbourhood Kirana Stores */}
+        <MotionReveal>
         <section id="for-local-stores" className="scroll-mt-24 grid gap-6 lg:grid-cols-2">
           <div className="overflow-hidden rounded-3xl border border-[var(--color-border)] bg-white">
             <img
@@ -316,6 +326,7 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+        </MotionReveal>
 
         {/* 7. Closing CTA */}
         <section className="overflow-hidden rounded-[2rem] bg-[#123D2B] px-6 py-12 text-[#F8F6EF] sm:px-12 sm:py-14">

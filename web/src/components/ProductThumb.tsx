@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveCategoryPhoto } from '@/lib/format';
 
 interface ProductThumbProps {
   name: string;
@@ -9,16 +10,7 @@ interface ProductThumbProps {
 }
 
 export function resolveProductArtwork(name: string, category = '', sku = ''): string {
-  const hay = `${name} ${category} ${sku}`.toLowerCase();
-  if (/milk|dairy|curd|paneer|toned/.test(hay)) return '/products/milk.svg';
-  if (/atta|flour|wheat|rice|basmati/.test(hay)) return '/products/atta.svg';
-  if (/dal|pulse|lentil|toor|moong|chana/.test(hay)) return '/products/dal.svg';
-  if (/ghee|butter/.test(hay)) return '/products/ghee.svg';
-  if (/oil|mustard|sunflower|groundnut/.test(hay)) return '/products/oil.svg';
-  if (/oat|breakfast|cereal|poha|muesli/.test(hay)) return '/products/oats.svg';
-  if (/coffee|tea|chai|beverage/.test(hay)) return '/products/coffee.svg';
-  if (/dish|detergent|clean|soap|home|hygiene/.test(hay)) return '/products/dishwash.svg';
-  return '/products/default-pantry.svg';
+  return resolveCategoryPhoto(name, category, sku);
 }
 
 const SIZE_CLASSES: Record<'sm' | 'md' | 'lg', string> = {
@@ -42,7 +34,7 @@ export function ProductThumb({
       width={size === 'lg' ? 64 : size === 'md' ? 48 : 40}
       height={size === 'lg' ? 64 : size === 'md' ? 48 : 40}
       decoding="async"
-      className={`shrink-0 border border-[var(--color-border)] bg-[#FAF8F3] object-cover ${SIZE_CLASSES[size]} ${className}`}
+      className={`shrink-0 border border-[var(--color-border)] bg-[#FAF8F3] object-cover transition-transform duration-300 ${SIZE_CLASSES[size]} ${className}`}
     />
   );
 }

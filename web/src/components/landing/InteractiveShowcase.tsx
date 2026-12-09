@@ -344,7 +344,7 @@ export function InteractiveStoryAndOptimizer({
 
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/15">
               <div
-                className="h-full rounded-full bg-[#E6B84E] transition-all duration-300"
+                className="h-full rounded-full bg-[#E6B84E] transition-[width] duration-500 ease-out"
                 style={{ width: `${previewItems.fillPct}%` }}
               />
             </div>
@@ -425,7 +425,7 @@ export function ExploreCatalogueGrid({
         {visibleProducts.map((item) => (
           <article
             key={item.id}
-            className="group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white hover:border-[#123D2B]/40"
+            className="group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#123D2B]/40 hover:shadow-[0_10px_28px_rgba(18,61,43,0.08)]"
           >
             <div className="relative aspect-square overflow-hidden bg-[#EFECE3] sm:aspect-[4/3]">
               <img

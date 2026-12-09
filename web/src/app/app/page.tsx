@@ -419,7 +419,7 @@ export default function ConsumerAppPage() {
               className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/15"
             >
               <div
-                className={`h-full rounded-full ${utilization >= 90 ? 'bg-[#F87171]' : 'bg-[#F3C969]'}`}
+                className={`h-full rounded-full transition-[width] duration-500 ease-out ${utilization >= 90 ? 'bg-[#F87171]' : 'bg-[#F3C969]'}`}
                 style={{ width: `${utilization}%` }}
               />
             </div>
@@ -558,7 +558,7 @@ export default function ConsumerAppPage() {
                 }
               />
             ) : (
-              <div className="ledger-panel p-5">
+              <div key={activeBasket.id} className="gp-enter ledger-panel p-5">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusPill
@@ -606,7 +606,7 @@ export default function ConsumerAppPage() {
                     return (
                       <div
                         key={item.id}
-                        className="ledger-row flex flex-col gap-3 overflow-hidden p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                        className="ledger-row flex flex-col gap-3 overflow-hidden p-3.5 transition-colors duration-150 hover:border-[#123D2B]/35 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="flex min-w-0 flex-1 items-start gap-3">
                           <ProductThumb

@@ -19,7 +19,7 @@
 
 ### `0:55 – 1:35` | Bilingual Kitchen Assistant, ONNX Search & MCP Session (`/app/assistant`)
 - **Visual:** Open `/app/assistant`, run **all-MiniLM-L6-v2** search (`"roti flour"`), type `"We are running low on milk"`, click confirmation button, expand **For judges & developers — NitroStack MCP** -> highlight **Copy My Session Token** + NitroCloud `/sse`.
-- **Narration:** *"GharPilot runs with zero paid AI API keys. Clients can load Apache-2.0 all-MiniLM-L6-v2 locally in the browser for semantic matching or use our deterministic English and Hindi copilot to trigger confirmed state updates. Behind the scenes, our NitroStack MCP server exposes 16 guarded tools, 4 resource templates, 4 prompts, and 4 interactive React widgets enforcing strict Bearer JWT + Postgres RLS isolation."*
+- **Narration:** *"GharPilot runs with zero paid AI API keys. Clients can load Apache-2.0 all-MiniLM-L6-v2 locally in the browser for semantic matching or use our bilingual English and Hindi assistant via Next.js `/api/assistant` to trigger confirmed state updates. Separately, our NitroStack MCP server exposes 16 guarded tools, 4 domain resource templates, 4 prompts, and 4 compiled `@nitrostack/widgets` HTML bundles over `/sse`, enforcing strict Bearer JWT + Postgres RLS isolation."*
 
 ### `1:35 – 2:20` | Two-Sided Kirana Fulfillment (`/app` -> `/merchant` -> `/app/orders`)
 - **Visual:** Click **Approve & Place Order** in `/app` -> switch to `/login` **Merchant Demo** -> open `/merchant` -> confirm or partially adjust an item -> **Mark Packed** -> **Delivered** -> switch back to Consumer `/app/orders`.
@@ -33,7 +33,7 @@
 
 ## 2. Backup Plan (If Live Wi-Fi or Browser Session Lags)
 1. **Localhost Fallback:** Run `npm --prefix web run dev` (`http://localhost:3005`) backed by the same Supabase `gharpilot-ai` instance or local Next.js production server (`npm --prefix web run start`).
-2. **Offline Screenshots:** Fall back directly to embedded screenshots in `submission/GharPilot-AI-Pitch-Deck.pptx` and updated hero captures (`prod-redesigned-desktop-hero.png`, `prod-redesigned-mobile-hero.png`).
+2. **Offline Screenshots:** Fall back directly to optimized WebP screenshots in `docs/screenshots/` (`landing-hero.webp`, `landing-catalogue.webp`, `consumer-dashboard.webp`, `spending-insights.webp`, `kitchen-assistant.webp`, `merchant-portal.webp`, `landing-mobile.webp`) and `submission/GharPilot-AI-Pitch-Deck.pptx`.
 3. **MCP Terminal Fallback:** Show `verify-nitrocloud-mcp.mjs` JSON output proving live `16 tools`, `4 widget HTMLs`, Bearer auth denial (`MCP_DEMO_MODE=false`), and placed order receipt over `/sse`.
 
 ---

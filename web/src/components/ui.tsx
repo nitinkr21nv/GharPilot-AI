@@ -92,7 +92,7 @@ export function FeedbackBanner({
   return (
     <div
       role={kind === 'error' ? 'alert' : 'status'}
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${styles}`}
+      className={`gp-enter flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${styles}`}
     >
       <div className="flex items-start gap-2.5">
         {kind === 'success' ? (

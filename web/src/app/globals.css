@@ -43,6 +43,11 @@
     transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
   }
 
+  button:not(:disabled):active,
+  a[href]:active {
+    transform: scale(0.985);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
@@ -72,6 +77,37 @@
   50% {
     transform: translateY(-6px);
   }
+}
+
+@keyframes gpFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gp-stagger-1 {
+  animation: gpFadeUp 460ms cubic-bezier(0.22, 1, 0.36, 1) 30ms both;
+}
+
+.gp-stagger-2 {
+  animation: gpFadeUp 480ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+
+.gp-stagger-3 {
+  animation: gpFadeUp 500ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
+}
+
+.gp-stagger-4 {
+  animation: gpFadeUp 540ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+
+.gp-enter {
+  animation: gpFadeUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-float-slow {
