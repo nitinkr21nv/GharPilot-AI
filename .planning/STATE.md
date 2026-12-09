@@ -1,0 +1,26 @@
+# GharPilot AI — Project State
+
+- **Current Phase:** Milestones 3 & 4 Closed & Verified -> Ready for Milestone 5 Public Deployment Approval (Batch F Complete)
+- **Milestone 3 Status:** **Closed & Verified**
+  - Dual key support (`SUPABASE_SECRET_KEY` `sb_secret_...` + legacy `SUPABASE_SERVICE_ROLE_KEY`), `CRON_SECRET`, and randomized gitignored demo credentials configured on isolated `gharpilot-ai` (`thgqvprdirywiibscpnt`).
+  - Migration `202612080006_fix_demo_auth_token_nulls.sql` applied; `GET /api/orders` (RLS-scoped) and `/api/cron/replenish` verified.
+  - Verified full isolated consumer-to-merchant lifecycle in Chromium (`qa-isolated-e2e.mjs` + `verify-batch-a.mjs`), role-escalation blocking, cross-visitor isolation, partial fulfillment (`GP-1018` -> `delivered`), cancel + refund (`GP-1019`), and scheduler rules (`qa-scheduler-local.mjs`: vacation skip, manual mode lock, spending cap limit, retry deduplication, free-delivery threshold).
+- **Milestone 4 Status:** **Closed & Verified**
+  - Botanical Pantry & Ledger visual system (`Fraunces`, `Plus_Jakarta_Sans`, `JetBrains_Mono`), 9 custom `80x80` SVG product illustrations, immersive Three.js / React Three Fiber / Drei / GSAP / Lenis 3D Pantry Landing (`/`) with WebGL + `prefers-reduced-motion` fallbacks.
+  - Redesigned `/login`, `/signup`, `/onboarding`, `/app`, `/app/calendar`, `/app/orders`, `/app/insights`, `/app/assistant`, and `/merchant`, plus all 4 `@nitrostack/widgets` (`smart-basket`, `budget-meter`, `order-tracker`, `replenishment-calendar`).
+  - Verified free open-weight AI stack: `Xenova/all-MiniLM-L6-v2` loaded and ranked products live in Chromium (`score 0.47` top match for `"roti flour"`), EN/HI deterministic assistant with confirmation cards persisted DB mutations cleanly, and `onnx-community/Qwen2.5-0.5B-Instruct` (~350MB ONNX `q4`) is wired as an opt-in progressive browser enhancer with automatic deterministic fallback (not downloaded in headless QA to avoid unrequested 350MB transfer).
+- **Consolidated Verification Summary:**
+  - `npm test`: **17/17 passing** (re-verified after `src/index.ts` production `0.0.0.0` host binding update).
+  - `npm run build` (root): TypeScript + 5 bundled NitroStack widgets cleanly compiled; `npm run pack:check`: 123 files included, all `.env*`/media/build artifacts excluded.
+  - `web/` `npm run build`: **21/21 routes compiled cleanly**.
+  - `verify-mcp-auth.mjs`: **PASS** (16 tools, 11 resources including all 4 `ui://widget/next-*.html`, 4 prompts, JWT auth, RBAC & cross-household guards, idempotency retry, merchant updates, cleanup).
+  - `qa-non-destructive.mjs`: **PASS** across `1440`, `1280`, `768`, `390`, `375` (`0` overflow, `0` broken images, `0` console/5xx errors, reduced-motion & 3D WebGL checks, keyboard focus, unauth `307`/`401` gates).
+  - `qa-isolated-e2e.mjs`: **PASS** across 13 authenticated desktop (`1440`) & mobile (`375`) routes, zero overflow, zero broken images, verified isolated temp ID cleanup (`remainingTestHouseholds: 0, remainingTestMerchants: 0`).
+  - Visual screenshots reviewed: `desktop-home.png`, `mobile-home.png`, `desktop-app.png`, `desktop-assistant.png`, `mobile-app.png`, `desktop-merchant.png`, `mobile-merchant.png`.
+- **Known Limitations & Advisor Notes:**
+  - Public `/signup` remains bound to Supabase free-tier default SMTP rate limits (email verification kept enabled intentionally).
+  - Supabase Security Advisor reports `auth_leaked_password_protection` disabled (Pro-plan Auth toggle on hosted Supabase) and 4 `authenticated_security_definer_function_executable` notices for our intentional `auth.uid()`-guarded atomic RPCs (`cancel_order`, `clone_demo_household_for_user`, `merchant_update_order`, `place_approved_order`).
+  - Vercel account (`nitinkr21nv`, team `nitinkr21nvs-projects`) is on **Hobby** tier: daily cron (`/api/cron/replenish` `0 1 * * *`) runs once daily only; live scheduled dispatch has not yet been tested until deployment.
+  - Local runtime is Node `v26.13.1` while `.nvmrc` (`20`) and `engines >=20.0.0` target Node 20 LTS for NitroCloud containers.
+- **Exact Next Step:**
+  - Obtain **one consolidated approval** from the user for Milestone 5 public deployment (**GitHub repo creation**, **NitroCloud MCP server deployment**, **Vercel Next.js deployment**, and **Supabase Auth Redirect URL update**) -> execute deployments -> run live NitroStudio/NitroChat + Vercel smoke checks -> finalize Milestone 6 submission deliverables (`README.md`, `<3 min` demo video script, PPT deck/outline, YouTube/X/LinkedIn copy).

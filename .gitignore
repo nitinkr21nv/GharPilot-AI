@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+web/node_modules/
+src/widgets/node_modules/
+.pnpm-store/
+
+# Build & Framework Outputs
+dist/
+build/
+.next/
+web/.next/
+web/out/
+src/widgets/.next/
+src/widgets/out/
+*.tsbuildinfo
+
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# Logs & Runtime Caches
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.cache/
+.turbo/
+.nitrostack/
+
+# Large Reference Media & Local Scratch
+references/*.mp4
+references/*.mov
+references/*.zip
+references/*.pdf
+.scratch/
+
+# Testing & Coverage
+coverage/
+playwright-report/
+test-results/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

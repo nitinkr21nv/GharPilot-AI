@@ -1,0 +1,38 @@
+{
+  "name": "gharpilot-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GharPilot AI — MCP-powered intelligent household essentials replenishment and budget optimization",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "nitrostack-cli dev",
+    "build": "nitrostack-cli build",
+    "start": "npm run build && nitrostack-cli start",
+    "start:prod": "nitrostack-cli start",
+    "upgrade": "nitrostack-cli upgrade",
+    "install:all": "nitrostack-cli install",
+    "widget": "npm --prefix src/widgets",
+    "pack:check": "nitrostack-cli pack --dry-run --no-sync-gitignore",
+    "sync:domain": "node scripts/sync-domain.mjs",
+    "test": "npx tsc && node --test dist/domain/__tests__/*.test.js dist/modules/__tests__/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.0",
+    "@nitrostack/core": "^1",
+    "@supabase/supabase-js": "^2.49.1",
+    "dotenv": "^16.4.7",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@nitrostack/cli": "^1",
+    "@types/node": "^20.17.0",
+    "typescript": "^5.7.3"
+  },
+  "author": "Nitin Kumar",
+  "nitrostack": {
+    "skillsVersion": "1.0.0"
+  }
+}
