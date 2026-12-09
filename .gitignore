@@ -29,6 +29,7 @@ pnpm-debug.log*
 .cache/
 .turbo/
 .nitrostack/
+.vercel/
 
 # Large Reference Media & Local Scratch
 references/*.mp4
@@ -47,3 +48,6 @@ test-results/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+.vercel
+.env*
