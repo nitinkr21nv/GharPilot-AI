@@ -70,7 +70,20 @@ export function optimizeBasketBudget(params: {
     lineTotalPaise: item.qty * item.product.selling_price_paise,
   }));
 
-  const notes: OptimizationNote[] = [];
+  const originalByItem = new WeakMap<
+    OptimizedBasketItem,
+    { name: string; brand: string; pricePaise: number; qty: number }
+  >();
+  for (const w of working) {
+    originalByItem.set(w, {
+      name: w.product.name,
+      brand: w.product.brand,
+      pricePaise: w.product.selling_price_paise,
+      qty: w.qty,
+    });
+  }
+
+  const notesWithOwner: Array<{ owner?: OptimizedBasketItem; note: OptimizationNote }> = [];
   const deferredItems: BudgetOptimizationResult['deferredItems'] = [];
   const initialTotals = computeTotals(working, params.merchant);
   let totals = { ...initialTotals };
@@ -85,10 +98,13 @@ export function optimizeBasketBudget(params: {
       totalPaise: totals.totalPaise,
       effectiveCapPaise,
       estimatedSavingsPaise: 0,
+      swapSavingsPaise: 0,
+      deferredTotalPaise: 0,
+      budgetReductionPaise: 0,
       meetsMinOrder: totals.subtotalPaise >= params.merchant.min_order_paise,
       requiresBudgetOverride: false,
       shortfallPaise: 0,
-      notes,
+      notes: [],
     };
   }
 
@@ -130,10 +146,13 @@ export function optimizeBasketBudget(params: {
     target.wasSubstituted = true;
     target.reason = `Value swap from ${prevProduct.brand} (${formatPaiseToInr(prevProduct.selling_price_paise)})`;
     totals = computeTotals(working, params.merchant);
-    notes.push({
-      phase: 'A1_value_swap',
-      message: `Swapped ${prevProduct.brand} ${prevProduct.name} -> ${cand.best.brand} ${cand.best.name} (saves ${formatPaiseToInr(cand.savings)})`,
-      savingsPaise: cand.savings,
+    notesWithOwner.push({
+      owner: target,
+      note: {
+        phase: 'A1_value_swap',
+        message: `Swapped ${prevProduct.brand} ${prevProduct.name} -> ${cand.best.brand} ${cand.best.name} (saves ${formatPaiseToInr(cand.savings)})`,
+        savingsPaise: cand.savings,
+      },
     });
   }
 
@@ -172,10 +191,13 @@ export function optimizeBasketBudget(params: {
       target.wasSubstituted = true;
       target.reason = `Downsized pack from ${prevProduct.unit_label} to fit cycle budget`;
       totals = computeTotals(working, params.merchant);
-      notes.push({
-        phase: 'A2_pack_downsize',
-        message: `Downsized ${prevProduct.name} (${prevProduct.unit_label}) -> ${cand.best.unit_label} (saves ${formatPaiseToInr(cand.savings)}; smaller pack unit-rate trade-off)`,
-        savingsPaise: cand.savings,
+      notesWithOwner.push({
+        owner: target,
+        note: {
+          phase: 'A2_pack_downsize',
+          message: `Downsized ${prevProduct.name} (${prevProduct.unit_label}) -> ${cand.best.unit_label} (saves ${formatPaiseToInr(cand.savings)}; smaller pack unit-rate trade-off)`,
+          savingsPaise: cand.savings,
+        },
       });
     }
   }
@@ -194,11 +216,16 @@ export function optimizeBasketBudget(params: {
         totals = computeTotals(working, params.merchant);
       }
       if (item.qty < prevQty) {
-        const saved = (prevQty - item.qty) * item.product.selling_price_paise;
-        notes.push({
-          phase: 'B_qty_trim',
-          message: `Reduced ${item.product.name} qty from ${prevQty} to ${item.qty} (saves ${formatPaiseToInr(saved)})`,
-          savingsPaise: saved,
+        const orig = originalByItem.get(item);
+        const origPrice = orig?.pricePaise ?? item.product.selling_price_paise;
+        const origTrimmed = (prevQty - item.qty) * origPrice;
+        notesWithOwner.push({
+          owner: item,
+          note: {
+            phase: 'B_qty_trim',
+            message: `Reduced ${item.product.name} qty from ${prevQty} to ${item.qty} (defers ${formatPaiseToInr(origTrimmed)})`,
+            savingsPaise: origTrimmed,
+          },
         });
       }
     }
@@ -208,21 +235,51 @@ export function optimizeBasketBudget(params: {
       if (totals.totalPaise <= effectiveCapPaise) break;
       const item = working[i];
       if (item.priority !== prio) continue;
-      const saved = item.qty * item.product.selling_price_paise;
       working.splice(i, 1);
-      deferredItems.push({ name: item.product.name, priority: prio, savedPaise: saved });
       totals = computeTotals(working, params.merchant);
-      notes.push({
-        phase: 'B_item_deferred',
-        message: `Deferred ${prio} item "${item.product.name}" to next cycle (saves ${formatPaiseToInr(saved)})`,
-        savingsPaise: saved,
+
+      // Remove any earlier Phase A1/A2 swap notes for this item so it is not double-reported.
+      for (let nIdx = notesWithOwner.length - 1; nIdx >= 0; nIdx--) {
+        if (notesWithOwner[nIdx].owner === item) {
+          notesWithOwner.splice(nIdx, 1);
+        }
+      }
+
+      const orig = originalByItem.get(item);
+      const origName = orig?.name ?? item.product.name;
+      const origBrand = orig?.brand ?? item.product.brand;
+      const origPrice = orig?.pricePaise ?? item.product.selling_price_paise;
+      const origQty = orig?.qty ?? item.qty;
+      const origTotal = origPrice * origQty;
+
+      deferredItems.push({ name: origName, priority: prio, savedPaise: origTotal });
+      notesWithOwner.push({
+        note: {
+          phase: 'B_item_deferred',
+          message: item.wasSubstituted
+            ? `Deferred ${prio} item "${origName}" (${origBrand}, ${formatPaiseToInr(origTotal)}) to next cycle instead of keeping temporary swap`
+            : `Deferred ${prio} item "${origName}" (${formatPaiseToInr(origTotal)}) to next cycle`,
+          savingsPaise: origTotal,
+        },
       });
     }
   }
 
+  let swapSavingsPaise = 0;
+  for (const item of working) {
+    const orig = originalByItem.get(item);
+    if (orig && item.wasSubstituted) {
+      swapSavingsPaise += Math.max(0, (orig.pricePaise - item.product.selling_price_paise) * item.qty);
+    }
+  }
+
+  const budgetReductionPaise = Math.max(0, initialTotals.subtotalPaise - totals.subtotalPaise);
+  const deferredTotalPaise = Math.max(0, budgetReductionPaise - swapSavingsPaise);
+  const estimatedSavingsPaise = swapSavingsPaise;
+
   const shortfallPaise = Math.max(0, totals.totalPaise - effectiveCapPaise);
   const requiresBudgetOverride = shortfallPaise > 0;
-  const estimatedSavingsPaise = Math.max(0, initialTotals.subtotalPaise - totals.subtotalPaise);
+  const notes = notesWithOwner.map((entry) => entry.note);
 
   if (requiresBudgetOverride) {
     notes.push({
@@ -241,6 +298,9 @@ export function optimizeBasketBudget(params: {
     totalPaise: totals.totalPaise,
     effectiveCapPaise,
     estimatedSavingsPaise,
+    swapSavingsPaise,
+    deferredTotalPaise,
+    budgetReductionPaise,
     meetsMinOrder: totals.subtotalPaise >= params.merchant.min_order_paise,
     requiresBudgetOverride,
     shortfallPaise,

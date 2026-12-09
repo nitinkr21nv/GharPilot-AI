@@ -198,3 +198,63 @@ test('Enforces merchant minimum order threshold', () => {
 
   assert.equal(result.meetsMinOrder, false);
 });
+
+test('Reconciles swap-then-deferral without double-counting savings or leaving stale swap notes', () => {
+  const oatsPrem: CatalogProduct = {
+    id: 'oats-prem-1kg',
+    sku: 'KIR-OATS-1KG',
+    name: 'Rolled Oats',
+    brand: 'Quaker',
+    category: 'Breakfast',
+    unit_label: '1 kg',
+    unit_grams_or_ml: 1000,
+    selling_price_paise: 18500,
+    stock_qty: 15,
+    is_available: true,
+    dietary_tags: ['vegetarian'],
+    substitute_group: 'breakfast_oats',
+  };
+  const oatsVal: CatalogProduct = {
+    id: 'oats-val-1kg',
+    sku: 'KIR-OATS-VAL-1KG',
+    name: 'Wholegrain Rolled Oats',
+    brand: 'Saffola',
+    category: 'Breakfast',
+    unit_label: '1 kg',
+    unit_grams_or_ml: 1000,
+    selling_price_paise: 15900,
+    stock_qty: 15,
+    is_available: true,
+    dietary_tags: ['vegetarian'],
+    substitute_group: 'breakfast_oats',
+  };
+
+  // Must-have: Aashirvaad Atta (28900) -> swaps to Fortune Atta (24900, real swap savings = 4000 paise)
+  // Flexible: Quaker Oats (18500) -> Phase A1 swaps to Saffola (15900), then Phase B defers to fit 28000 cap
+  const items: DraftBasketItem[] = [
+    { essential_id: 'e1', product: catalog[0], qty: 1, priority: 'must_have', reason: 'Must have' },
+    { essential_id: 'e2', product: oatsPrem, qty: 1, priority: 'flexible', reason: 'Flexible' },
+  ];
+
+  const result = optimizeBasketBudget({
+    items,
+    catalog: [catalog[0], catalog[1], oatsPrem, oatsVal],
+    merchant,
+    cycleBudgetPaise: 28000,
+    remainingMonthlyBudgetPaise: 100000,
+    dietaryPreferences: ['vegetarian'],
+  });
+
+  // Only swapped Aashirvaad->Fortune stays in basket; Oats deferred entirely
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].product.id, 'atta-val-5kg');
+  assert.equal(result.swapSavingsPaise, 4000);
+  assert.equal(result.estimatedSavingsPaise, 4000);
+  assert.equal(result.deferredTotalPaise, 18500);
+  assert.equal(result.budgetReductionPaise, 22500); // 47400 - 24900 === 4000 + 18500
+  assert.equal(result.deferredItems.length, 1);
+  assert.equal(result.deferredItems[0].savedPaise, 18500);
+  // Ensure no stale swap note remains for the deferred oats item
+  assert.equal(result.notes.filter((n) => n.phase === 'A1_value_swap').length, 1);
+  assert.ok(!result.notes.some((n) => n.phase === 'A1_value_swap' && /oats/i.test(n.message)));
+});

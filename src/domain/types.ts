@@ -81,6 +81,9 @@ export interface BudgetOptimizationResult {
   totalPaise: number;
   effectiveCapPaise: number;
   estimatedSavingsPaise: number;
+  swapSavingsPaise: number;
+  deferredTotalPaise: number;
+  budgetReductionPaise: number;
   meetsMinOrder: boolean;
   requiresBudgetOverride: boolean;
   shortfallPaise: number;

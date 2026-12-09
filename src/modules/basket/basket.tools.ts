@@ -58,20 +58,58 @@ function formatBasketWidgetResponse(
   items: Array<Record<string, unknown>>,
   extras: Record<string, unknown> = {}
 ) {
-  return {
-    basket: {
-      ...basket,
-      subtotal_inr: formatPaiseToInr(Number(basket.subtotal_paise ?? 0)),
-      delivery_fee_inr: formatPaiseToInr(Number(basket.delivery_fee_paise ?? 0)),
-      total_inr: formatPaiseToInr(Number(basket.total_paise ?? 0)),
-      budget_cap_inr: formatPaiseToInr(Number(basket.budget_cap_paise ?? 0)),
-      estimated_savings_inr: formatPaiseToInr(Number(basket.estimated_savings_paise ?? 0)),
-    },
-    items: items.map((item) => ({
-      ...item,
+  const subtotalPaise = Number(basket.subtotal_paise ?? 0);
+  const deliveryFeePaise = Number(basket.delivery_fee_paise ?? 0);
+  const totalPaise = Number(basket.total_paise ?? 0);
+  const capPaise = Number(basket.budget_cap_paise ?? 0);
+  const remainingCyclePaise = Math.max(0, capPaise - totalPaise);
+  const notes = Array.isArray(basket.optimization_notes) ? basket.optimization_notes : [];
+
+  const compactItems = items.map((item) => {
+    const prod = (item.merchant_products ?? {}) as Record<string, unknown>;
+    return {
+      id: item.id,
+      product_id: item.product_id,
+      qty: item.qty,
       unit_price_inr: formatPaiseToInr(Number(item.unit_price_paise ?? 0)),
       line_total_inr: formatPaiseToInr(Number(item.line_total_paise ?? 0)),
-    })),
+      priority: item.priority,
+      reason: item.reason,
+      was_substituted: Boolean(item.was_substituted),
+      merchant_products: {
+        name: prod.name,
+        brand: prod.brand,
+        unit_label: prod.unit_label,
+        category: prod.category,
+      },
+    };
+  });
+
+  const protectedMustHaves = compactItems
+    .filter((i) => i.priority === 'must_have')
+    .map((i) => `${String(i.merchant_products.name ?? i.product_id)} x${String(i.qty)}`);
+
+  return {
+    basket: {
+      id: basket.id,
+      status: basket.status,
+      subtotal_paise: subtotalPaise,
+      subtotal_inr: formatPaiseToInr(subtotalPaise),
+      delivery_fee_paise: deliveryFeePaise,
+      delivery_fee_inr: formatPaiseToInr(deliveryFeePaise),
+      total_paise: totalPaise,
+      total_inr: formatPaiseToInr(totalPaise),
+      budget_cap_paise: capPaise,
+      budget_cap_inr: formatPaiseToInr(capPaise),
+      remaining_budget_paise: remainingCyclePaise,
+      remaining_budget_inr: formatPaiseToInr(remainingCyclePaise),
+      estimated_savings_paise: Number(basket.estimated_savings_paise ?? 0),
+      estimated_savings_inr: formatPaiseToInr(Number(basket.estimated_savings_paise ?? 0)),
+      approved_at: basket.approved_at ?? null,
+      optimization_notes: notes,
+    },
+    items: compactItems,
+    protected_must_haves: protectedMustHaves,
     ...extras,
   };
 }
@@ -252,13 +290,18 @@ export class BasketTools {
     return formatBasketWidgetResponse(basketRow, insertedItems ?? [], {
       merchant_name: merchant.store_name,
       optimization_status: optimized.status,
+      swap_savings_inr: formatPaiseToInr(optimized.swapSavingsPaise),
+      deferred_total_inr: formatPaiseToInr(optimized.deferredTotalPaise),
+      budget_reduction_inr: formatPaiseToInr(optimized.budgetReductionPaise),
+      deferred_items: optimized.deferredItems.map((d) => ({
+        name: d.name,
+        priority: d.priority,
+        saved_inr: formatPaiseToInr(d.savedPaise),
+      })),
       meets_min_order: optimized.meetsMinOrder,
       requires_budget_override: optimized.requiresBudgetOverride,
-      shortfall_paise: optimized.shortfallPaise,
       shortfall_inr: formatPaiseToInr(optimized.shortfallPaise),
-      deferred_items: optimized.deferredItems,
       unavailable_notices: unavailableNotices,
-      monthly_remaining_paise: budget.remainingMonthlyPaise,
       monthly_remaining_inr: formatPaiseToInr(budget.remainingMonthlyPaise),
     });
   }
@@ -360,7 +403,7 @@ export class BasketTools {
       );
     }
 
-    const { data: updatedBasket } = await supabase
+    await supabase
       .from('smart_baskets')
       .update({
         subtotal_paise: optimized.subtotalPaise,
@@ -370,29 +413,31 @@ export class BasketTools {
         estimated_savings_paise: optimized.estimatedSavingsPaise,
         optimization_notes: optimized.notes,
       })
-      .eq('id', basket.id)
-      .select('*')
-      .single();
+      .eq('id', basket.id);
 
     return {
       basket_id: basket.id,
       status: optimized.status,
-      monthly_cap_paise: budget.monthlyCapPaise,
       monthly_cap_inr: formatPaiseToInr(budget.monthlyCapPaise),
-      net_spent_paise: budget.netSpentPaise,
       net_spent_inr: formatPaiseToInr(budget.netSpentPaise),
-      remaining_monthly_paise: budget.remainingMonthlyPaise,
       remaining_monthly_inr: formatPaiseToInr(budget.remainingMonthlyPaise),
-      basket_total_paise: optimized.totalPaise,
+      utilization_percent:
+        budget.monthlyCapPaise > 0
+          ? Math.min(100, Math.round((budget.netSpentPaise / budget.monthlyCapPaise) * 100))
+          : 0,
       basket_total_inr: formatPaiseToInr(optimized.totalPaise),
-      effective_cap_paise: optimized.effectiveCapPaise,
       effective_cap_inr: formatPaiseToInr(optimized.effectiveCapPaise),
-      estimated_savings_paise: optimized.estimatedSavingsPaise,
       estimated_savings_inr: formatPaiseToInr(optimized.estimatedSavingsPaise),
+      swap_savings_inr: formatPaiseToInr(optimized.swapSavingsPaise),
+      deferred_total_inr: formatPaiseToInr(optimized.deferredTotalPaise),
+      deferred_items: optimized.deferredItems.map((d) => ({
+        name: d.name,
+        priority: d.priority,
+        saved_inr: formatPaiseToInr(d.savedPaise),
+      })),
       requires_budget_override: optimized.requiresBudgetOverride,
       shortfall_inr: formatPaiseToInr(optimized.shortfallPaise),
       notes: optimized.notes,
-      updated_basket: updatedBasket,
     };
   }
 
