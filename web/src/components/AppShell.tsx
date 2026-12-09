@@ -24,11 +24,11 @@ interface AppShellProps {
 }
 
 const CONSUMER_NAV = [
-  { href: '/app', label: 'Command', icon: ShoppingBasket },
+  { href: '/app', label: 'Overview', icon: ShoppingBasket },
   { href: '/app/calendar', label: 'Schedule', icon: CalendarDays },
   { href: '/app/orders', label: 'Orders', icon: PackageCheck },
-  { href: '/app/insights', label: 'Budget', icon: BarChart3 },
-  { href: '/app/assistant', label: 'Copilot', icon: Bot },
+  { href: '/app/insights', label: 'Spending', icon: BarChart3 },
+  { href: '/app/assistant', label: 'Assistant', icon: Bot },
 ];
 
 const MERCHANT_NAV = [
@@ -75,7 +75,7 @@ export function AppShell({
             </Link>
             <div className="hidden sm:block">
               <StatusPill
-                label={mode === 'merchant' ? 'Simulated Kirana' : 'Household Ledger'}
+                label={mode === 'merchant' ? 'Simulated Kirana' : 'My Home'}
                 tone={mode === 'merchant' ? 'warn' : 'success'}
               />
             </div>

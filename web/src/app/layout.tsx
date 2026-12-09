@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
 const fraunces = Fraunces({
@@ -16,17 +16,10 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-mono',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
   title: 'GharPilot AI — Set Once. Stay Stocked.',
   description:
-    'Household essentials replenishment autopilot with deterministic INR budget guardrails and neighborhood kirana ordering via NitroStack MCP.',
+    'Know what you need, stay within your grocery budget, and shop from your neighbourhood kirana without the everyday hassle.',
 };
 
 export default function RootLayout({
@@ -37,7 +30,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
+      className={`${fraunces.variable} ${plusJakartaSans.variable}`}
     >
       <body className="min-h-screen bg-[var(--color-background)] font-[family-name:var(--font-sans)] text-[var(--color-foreground)] antialiased">
         {children}

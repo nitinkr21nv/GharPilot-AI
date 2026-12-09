@@ -139,7 +139,7 @@ export default function OrdersPage() {
           <EmptyState
             icon={<PackageCheck className="h-5 w-5" aria-hidden="true" />}
             title="No simulated orders placed yet"
-            description="Approve your Smart Basket from the Command Center to track store confirmation, packing, and delivery here."
+            description="Approve Your Smart Basket from Overview to track store confirmation, packing, and delivery here."
             action={
               <Link
                 href="/app"

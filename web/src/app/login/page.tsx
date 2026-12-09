@@ -88,11 +88,11 @@ export default function LoginPage() {
           <div className="mt-10 space-y-3 border-t border-white/15 pt-6 text-xs text-[#D5E3DC]">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[#F3C969]" aria-hidden="true" />
-              <span>Isolated visitor demo households powered by Postgres RLS</span>
+              <span>Private personal household demo saved only to your session</span>
             </div>
             <div className="flex items-center gap-2">
               <Store className="h-4 w-4 text-[#F3C969]" aria-hidden="true" />
-              <span>Real two-sided loop with Gupta Fresh & Staples (simulated store)</span>
+              <span>Two-sided loop with Gupta Fresh &amp; Staples (simulated store)</span>
             </div>
           </div>
         </aside>
@@ -100,12 +100,12 @@ export default function LoginPage() {
         <main className="flex flex-col justify-center px-6 py-10 lg:col-span-7 lg:px-14">
           <div className="mx-auto w-full max-w-md space-y-6">
             <div>
-              <StatusPill label="One-Click Isolated Demo" tone="success" />
+              <StatusPill label="Personal Demo" tone="success" />
               <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold text-[var(--color-foreground)]">
                 Enter GharPilot AI
               </h2>
               <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-                Start instantly with an isolated consumer sandbox or inspect the kirana store queue.
+                Try a personal household demo or explore the simulated kirana store portal.
               </p>
             </div>
 

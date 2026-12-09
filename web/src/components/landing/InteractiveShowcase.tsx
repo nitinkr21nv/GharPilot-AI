@@ -1,30 +1,10 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Bot,
-  CalendarClock,
-  CheckCircle2,
-  ShieldCheck,
-  ShoppingBasket,
-  SlidersHorizontal,
-  Store,
-} from 'lucide-react';
-import { ProductThumb } from '@/components/ProductThumb';
-import { StatusPill } from '@/components/ui';
-import { formatInr } from '@/lib/format';
-import { HeroPantryFallback, type PantryStageMode } from './PantryCanvas3D';
-
-const LazyPantryCanvas = dynamic(
-  () => import('./PantryCanvas3D').then((m) => m.PantryCanvas3D),
-  {
-    ssr: false,
-    loading: () => <HeroPantryFallback stage="pantry" />,
-  }
-);
+import { ArrowRight, Check, Menu, SlidersHorizontal, X } from 'lucide-react';
+import { BrandMark } from '@/components/ui';
+import { formatInr, resolveCategoryPhoto } from '@/lib/format';
 
 export interface LandingProduct {
   id: string;
@@ -37,80 +17,95 @@ export interface LandingProduct {
   stock_qty: number;
 }
 
-const STORY_STEPS = [
-  {
-    num: '01',
-    title: 'Weekly cart fatigue drains time and budgets',
-    body: 'Households rebuild nearly identical 15-item staple lists every week while forgotten basics trigger high-fee last-minute orders.',
-    tag: 'The Problem',
-  },
-  {
-    num: '02',
-    title: 'Learns household consumption without barcode scanning',
-    body: 'Scales cycle lengths to family size and dietary habits, calibrating smoothly with one-tap "Finished Early" or "Still Plenty" signals.',
-    tag: 'Zero-Friction Burn Rate',
-  },
-  {
-    num: '03',
-    title: 'Predicts upcoming essentials before shelves run empty',
-    body: 'Tracks daily dairy alongside multi-week flour, rice, and cooking oil cadences so every replenishment cycle stays balanced.',
-    tag: 'Predictive Radar',
-  },
-  {
-    num: '04',
-    title: 'Prepares a budget-aware Smart Basket automatically',
-    body: 'All prices, thresholds, and delivery fees run in exact integer paise—never letting an AI assistant hallucinate totals.',
-    tag: 'Deterministic Guardrail',
-  },
-  {
-    num: '05',
-    title: 'Explains brand and pack swaps with real savings',
-    body: 'When extras push a basket past your cap, must-have staples stay protected while value swaps and pack downsizers balance the bill.',
-    tag: 'Explainable Savings',
-  },
-  {
-    num: '06',
-    title: 'Coordinates directly with your neighborhood kirana',
-    body: 'Approved baskets flow to the simulated local store portal where items are confirmed, partially adjusted if out of stock, and packed.',
-    tag: 'Two-Sided Loop',
-  },
-  {
-    num: '07',
-    title: 'Keeps the home stocked with explicit user authorization',
-    body: 'Defaults to manual review with vacation pauses and spending-capped autopilot—never placing silent unapproved orders.',
-    tag: 'Human-in-the-Loop',
-  },
-];
-
-export function HeroInteractiveStage() {
-  const [stage, setStage] = useState<PantryStageMode>('pantry');
+export function LandingHeader() {
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="space-y-3">
-      <LazyPantryCanvas stage={stage} />
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label="3D Pantry Stage View">
-        {(
-          [
-            { id: 'pantry', title: '1. Pantry' },
-            { id: 'budget', title: '2. Budget' },
-            { id: 'kirana', title: '3. Kirana' },
-          ] as Array<{ id: PantryStageMode; title: string }>
-        ).map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setStage(item.id)}
-            className={`min-h-[40px] min-w-0 truncate rounded-xl border px-2 py-2 text-[11px] font-semibold sm:px-2.5 sm:text-xs ${
-              stage === item.id
-                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
-                : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] hover:bg-[#EDF3EF]'
-            }`}
+    <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[#F8F6EF]/92 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+        <Link href="/" className="shrink-0">
+          <BrandMark />
+        </Link>
+
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-7 text-sm font-medium text-[var(--color-muted-foreground)] md:flex"
+        >
+          <a href="#how-it-works" className="hover:text-[var(--color-foreground)]">
+            How it works
+          </a>
+          <a href="#explore-products" className="hover:text-[var(--color-foreground)]">
+            Explore products
+          </a>
+          <a href="#for-local-stores" className="hover:text-[var(--color-foreground)]">
+            For local stores
+          </a>
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2.5">
+          <Link
+            href="/login"
+            className="hidden min-h-[40px] items-center rounded-full px-3.5 py-2 text-sm font-medium text-[var(--color-foreground)] hover:bg-[#DDE9D7]/60 sm:inline-flex"
           >
-            {item.title}
+            Sign in
+          </Link>
+          <Link
+            href="/login"
+            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-[#F8F6EF] hover:bg-[var(--color-secondary)] sm:px-5 sm:text-sm"
+          >
+            <span>Try GharPilot</span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((v) => !v)}
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[var(--color-border)] bg-white text-[var(--color-foreground)] md:hidden"
+          >
+            {mobileOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
           </button>
-        ))}
+        </div>
       </div>
-    </div>
+
+      {mobileOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="border-t border-[var(--color-border)] bg-[#F8F6EF] px-4 py-4 md:hidden"
+        >
+          <div className="flex flex-col gap-2 text-sm font-medium text-[var(--color-foreground)]">
+            <a
+              href="#how-it-works"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-xl px-3 py-2.5 hover:bg-[#DDE9D7]/50"
+            >
+              How it works
+            </a>
+            <a
+              href="#explore-products"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-xl px-3 py-2.5 hover:bg-[#DDE9D7]/50"
+            >
+              Explore products
+            </a>
+            <a
+              href="#for-local-stores"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-xl px-3 py-2.5 hover:bg-[#DDE9D7]/50"
+            >
+              For local stores
+            </a>
+            <Link
+              href="/login"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-xl px-3 py-2.5 hover:bg-[#DDE9D7]/50"
+            >
+              Sign in
+            </Link>
+          </div>
+        </nav>
+      )}
+    </header>
   );
 }
 
@@ -123,345 +118,345 @@ export function InteractiveStoryAndOptimizer({
   merchantName: string;
   freeDeliveryAbovePaise: number;
 }) {
-  const storyContainerRef = useRef<HTMLDivElement>(null);
-  const [activeStep, setActiveStep] = useState(0);
-  const [capInr, setCapInr] = useState(1100);
-  const [surfaceTab, setSurfaceTab] = useState<'consumer' | 'merchant' | 'mcp'>('consumer');
+  const [capInr, setCapInr] = useState(1050);
+  const [qtys, setQtys] = useState<Record<string, number>>({});
+  const [surfaceTab, setSurfaceTab] = useState<'basket' | 'budget' | 'kirana'>('basket');
 
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mq.matches) return;
-
-    let lenisInstance: { raf: (t: number) => void; destroy: () => void } | null = null;
-    let rafId = 0;
-    let gsapCtx: { revert: () => void } | null = null;
-
-    (async () => {
-      try {
-        const [{ default: Lenis }, { gsap }, { ScrollTrigger }] = await Promise.all([
-          import('lenis'),
-          import('gsap'),
-          import('gsap/ScrollTrigger'),
-        ]);
-        gsap.registerPlugin(ScrollTrigger);
-
-        const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
-        lenisInstance = lenis;
-        const loop = (time: number) => {
-          lenis.raf(time);
-          rafId = requestAnimationFrame(loop);
-        };
-        rafId = requestAnimationFrame(loop);
-
-        if (storyContainerRef.current) {
-          gsapCtx = gsap.context(() => {
-            const cards = gsap.utils.toArray<HTMLElement>('.story-step-card');
-            cards.forEach((card, idx) => {
-              ScrollTrigger.create({
-                trigger: card,
-                start: 'top 62%',
-                end: 'bottom 40%',
-                onEnter: () => setActiveStep(idx),
-                onEnterBack: () => setActiveStep(idx),
-              });
-            });
-          }, storyContainerRef);
-        }
-      } catch {
-        // Fallback smoothly to click selection if animation chunks fail
-      }
-    })();
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      gsapCtx?.revert();
-      lenisInstance?.destroy();
-    };
-  }, []);
-
-  // Deterministic live preview using real DB items fetched at render
-  const previewCalc = useMemo(() => {
-    const capPaise = capInr * 100;
+  const previewItems = useMemo(() => {
     const base = products.slice(0, 5);
-    const selected: Array<LandingProduct & { status: 'kept' | 'swapped' | 'deferred' }> = [];
+    const capPaise = capInr * 100;
     let running = 0;
 
-    for (let i = 0; i < base.length; i++) {
-      const p = base[i];
-      if (i < 2 || running + p.selling_price_paise <= capPaise) {
-        running += p.selling_price_paise;
-        selected.push({ ...p, status: 'kept' });
-      } else {
-        selected.push({ ...p, status: 'deferred' });
+    const selected = base.map((p, idx) => {
+      const qty = qtys[p.id] ?? 1;
+      const linePaise = p.selling_price_paise * qty;
+      const isEssential = idx < 2;
+      if (qty === 0) {
+        return { ...p, qty, linePaise: 0, isEssential, status: 'skipped' as const };
       }
-    }
+      if (isEssential || running + linePaise <= capPaise) {
+        running += linePaise;
+        return { ...p, qty, linePaise, isEssential, status: 'kept' as const };
+      }
+      return { ...p, qty, linePaise, isEssential, status: 'held' as const };
+    });
 
     const deliveryPaise = running >= freeDeliveryAbovePaise || running === 0 ? 0 : 2500;
     const totalPaise = running + deliveryPaise;
-    const deferredCount = selected.filter((s) => s.status === 'deferred').length;
-    return { selected, subtotalPaise: running, deliveryPaise, totalPaise, deferredCount };
-  }, [products, capInr, freeDeliveryAbovePaise]);
+    const heldCount = selected.filter((s) => s.status === 'held').length;
+    const remainingPaise = Math.max(0, capPaise - totalPaise);
+    const fillPct = Math.min(100, Math.round((totalPaise / Math.max(1, capPaise)) * 100));
+
+    return { selected, running, deliveryPaise, totalPaise, remainingPaise, heldCount, fillPct };
+  }, [products, capInr, qtys, freeDeliveryAbovePaise]);
+
+  const adjustQty = (id: string, delta: number) => {
+    setQtys((prev) => {
+      const next = Math.max(0, Math.min(5, (prev[id] ?? 1) + delta));
+      return { ...prev, [id]: next };
+    });
+  };
 
   return (
-    <div className="space-y-20">
-      {/* 7-Step Storytelling Sequence */}
-      <section id="how-it-works" ref={storyContainerRef} className="scroll-mt-20">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <StatusPill label="How GharPilot Works" tone="success" />
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight sm:text-4xl">
-              From forgotten staples to calm, capped weekly replenishment
-            </h2>
-          </div>
+    <section className="grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div className="min-w-0 space-y-6 lg:col-span-5">
+        <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold leading-tight text-[var(--color-primary)] sm:text-4xl">
+          See how your weekly basket stays balanced
+        </h2>
+        <p className="text-base leading-relaxed text-[var(--color-muted-foreground)]">
+          Move the budget slider or adjust any item quantity. Everyday essentials stay protected while lower-priority extras wait when your budget gets tight.
+        </p>
+
+        <div className="inline-flex flex-wrap gap-1.5 rounded-full bg-[#EFECE3] p-1">
+          {(
+            [
+              { id: 'basket', label: 'Upcoming basket' },
+              { id: 'budget', label: 'Budget guard' },
+              { id: 'kirana', label: 'Kirana dispatch' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSurfaceTab(tab.id)}
+              className={`min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                surfaceTab === tab.id
+                  ? 'bg-[var(--color-primary)] text-[#F8F6EF]'
+                  : 'text-[var(--color-foreground)] hover:bg-white/60'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="border-l-2 border-[var(--color-honey)] pl-4 text-sm leading-relaxed text-[var(--color-foreground)]">
+          {surfaceTab === 'basket' &&
+            'Items running low are queued automatically based on your household rhythm — ready for a quick review before anything is ordered.'}
+          {surfaceTab === 'budget' &&
+            'If add-ons push the total above your limit, GharPilot looks for value swaps first or sets flexible extras aside so staples never miss delivery.'}
+          {surfaceTab === 'kirana' &&
+            `Approved baskets go straight to your selected store (${merchantName} in demo mode) for packing, live status updates, or effortless refunds if an item is out of stock.`}
+        </div>
+
+        <div className="pt-1">
           <Link
             href="/login"
-            className="inline-flex min-h-[42px] items-center gap-1.5 text-sm font-semibold text-[var(--color-primary)] underline"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[var(--color-primary)] underline decoration-[#E6B84E] decoration-2 underline-offset-4 hover:text-[var(--color-secondary)]"
           >
-            <span>Try interactive household demo</span>
+            <span>Open full household basket in demo</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
+      </div>
 
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-          <div className="min-w-0 space-y-3 lg:col-span-7">
-            {STORY_STEPS.map((step, idx) => {
-              const active = activeStep === idx;
-              return (
-                <button
-                  key={step.num}
-                  type="button"
-                  onClick={() => setActiveStep(idx)}
-                  className={`story-step-card block w-full rounded-2xl border p-5 text-left transition-colors ${
-                    active
-                      ? 'border-[var(--color-primary)] bg-[var(--color-card)]'
-                      : 'border-[var(--color-border)] bg-[#F6F3EB]/70 hover:bg-[var(--color-card)]'
-                  }`}
-                >
-                  <div className="flex items-start gap-4">
-                    <span
-                      className={`tabular-ledger flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-                        active
-                          ? 'bg-[var(--color-primary)] text-white'
-                          : 'bg-[#E5EAE4] text-[var(--color-foreground)]'
-                      }`}
-                    >
-                      {step.num}
-                    </span>
-                    <div>
-                      <div className="text-xs font-semibold text-[var(--color-secondary)]">{step.tag}</div>
-                      <h3 className="mt-0.5 font-[family-name:var(--font-display)] text-lg font-semibold">
-                        {step.title}
-                      </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-                        {step.body}
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+      <div className="min-w-0 lg:col-span-7">
+        <div className="rounded-3xl border border-[var(--color-border)] bg-white p-5 shadow-[0_14px_40px_rgba(18,61,43,0.06)] sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
+            <div className="flex items-center gap-2.5">
+              <SlidersHorizontal className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--color-foreground)]">
+                Smart Basket Preview · {merchantName}
+              </span>
+            </div>
+            <span className="tabular-ledger rounded-full bg-[#DDE9D7] px-3 py-1 text-xs font-semibold text-[#123D2B]">
+              Cap ₹{capInr.toLocaleString('en-IN')}
+            </span>
           </div>
 
-          {/* Sticky Live Story Reader / Budget Sandbox */}
-          <div className="min-w-0 lg:sticky lg:top-24 lg:col-span-5">
-            <div className="ledger-panel space-y-5 p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-3">
-                <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
-                  <span className="text-sm font-semibold">Live Smart Basket Cap Simulator</span>
-                </div>
-                <StatusPill label={merchantName} tone="neutral" />
-              </div>
+          <div className="mt-4">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--color-muted-foreground)]">
+              <label htmlFor="landing-cap-slider">Adjust weekly grocery budget</label>
+              <span className="tabular-ledger font-semibold text-[var(--color-primary)]">
+                ₹{capInr.toLocaleString('en-IN')} / basket
+              </span>
+            </div>
+            <input
+              id="landing-cap-slider"
+              type="range"
+              min={450}
+              max={1600}
+              step={50}
+              value={capInr}
+              onChange={(e) => setCapInr(Number(e.target.value))}
+              className="mt-2.5 w-full accent-[#123D2B]"
+            />
+          </div>
 
+          <div className="mt-4 space-y-2.5">
+            {previewItems.selected.length === 0 ? (
+              <div className="rounded-2xl bg-[var(--color-background)] p-4 text-sm text-[var(--color-muted-foreground)]">
+                Sign in or launch the demo to browse live store essentials.
+              </div>
+            ) : (
+              previewItems.selected.map((item) => (
+                <div
+                  key={item.id}
+                  className={`flex flex-col gap-2.5 rounded-2xl border border-[var(--color-border)] bg-[#FAF9F4] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between ${
+                    item.status !== 'kept' ? 'opacity-55' : ''
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <img
+                      src={resolveCategoryPhoto(item.name, item.category, item.sku)}
+                      alt={item.name}
+                      width={44}
+                      height={44}
+                      className="h-11 w-11 shrink-0 rounded-xl object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-sm font-semibold leading-snug text-[var(--color-foreground)]">
+                          {item.name}
+                        </span>
+                        {item.isEssential && (
+                          <span className="rounded-full bg-[#DDE9D7] px-2 py-0.5 text-[10px] font-semibold text-[#123D2B]">
+                            Essential
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-[var(--color-muted-foreground)]">
+                        {item.brand} · {item.unit_label}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 border-t border-[var(--color-border)]/60 pt-2 sm:shrink-0 sm:justify-end sm:border-0 sm:pt-0">
+                    <div className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-white px-1 py-0.5 text-xs">
+                      <button
+                        type="button"
+                        aria-label={`Decrease quantity for ${item.name}`}
+                        onClick={() => adjustQty(item.id, -1)}
+                        className="h-6 w-6 rounded-full font-semibold hover:bg-[#EFECE3]"
+                      >
+                        -
+                      </button>
+                      <span className="tabular-ledger w-5 text-center font-semibold">{item.qty}</span>
+                      <button
+                        type="button"
+                        aria-label={`Increase quantity for ${item.name}`}
+                        onClick={() => adjustQty(item.id, 1)}
+                        className="h-6 w-6 rounded-full font-semibold hover:bg-[#EFECE3]"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <div className="w-20 text-right">
+                      <div className="tabular-ledger text-sm font-semibold text-[var(--color-foreground)]">
+                        {item.status === 'skipped' ? 'Skipped' : formatInr(item.linePaise)}
+                      </div>
+                      <div className="text-[10px] font-medium text-[var(--color-muted-foreground)]">
+                        {item.status === 'kept'
+                          ? 'In basket'
+                          : item.status === 'held'
+                          ? 'Saved for later'
+                          : 'Removed'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="mt-5 rounded-2xl bg-[#123D2B] p-4 text-[#F8F6EF]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="flex items-center justify-between text-xs font-medium">
-                  <label htmlFor="landing-cap-slider">Adjust weekly cycle budget cap</label>
-                  <span className="tabular-ledger text-sm font-bold text-[var(--color-primary)]">
-                    ₹{capInr.toLocaleString('en-IN')}
+                <div className="text-xs text-[#DDE9D7]">
+                  {previewItems.deliveryPaise === 0
+                    ? 'Qualifies for free store delivery'
+                    : `Includes ${formatInr(previewItems.deliveryPaise)} delivery (free above ${formatInr(freeDeliveryAbovePaise)})`}
+                </div>
+                <div className="mt-0.5 text-sm font-medium">
+                  {previewItems.heldCount > 0
+                    ? `Set aside ${previewItems.heldCount} extra item(s) to stay inside ₹${capInr.toLocaleString('en-IN')}`
+                    : `Remaining cushion: ${formatInr(previewItems.remainingPaise)}`}
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[11px] text-[#DDE9D7]">Estimated total</div>
+                <div className="tabular-ledger text-xl font-bold text-[#E6B84E]">
+                  {formatInr(previewItems.totalPaise)}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/15">
+              <div
+                className="h-full rounded-full bg-[#E6B84E] transition-all duration-300"
+                style={{ width: `${previewItems.fillPct}%` }}
+              />
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#DDE9D7]">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-[#E6B84E]" aria-hidden="true" />
+                <span>Waits for your approval before ordering</span>
+              </span>
+              <Link
+                href="/login"
+                className="font-semibold text-[#E6B84E] hover:underline"
+              >
+                Approve inside app →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ExploreCatalogueGrid({
+  products,
+  merchantName,
+  locality,
+  freeDeliveryAbovePaise,
+}: {
+  products: LandingProduct[];
+  merchantName: string;
+  locality: string;
+  freeDeliveryAbovePaise: number;
+}) {
+  const categories = useMemo(() => {
+    const uniq = Array.from(new Set(products.map((p) => p.category)));
+    return ['All', ...uniq];
+  }, [products]);
+
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const visibleProducts = useMemo(() => {
+    if (selectedCategory === 'All') return products;
+    return products.filter((p) => p.category === selectedCategory);
+  }, [products, selectedCategory]);
+
+  return (
+    <section id="explore-products" className="scroll-mt-24 space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-xl">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--color-primary)] sm:text-4xl">
+            Fresh stock from {merchantName}
+          </h2>
+          <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">
+            {locality} (simulated partner store) · Free delivery on orders above {formatInr(freeDeliveryAbovePaise)}. Category imagery shown for everyday recognition.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter products by category">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                selectedCategory === cat
+                  ? 'bg-[var(--color-primary)] text-[#F8F6EF]'
+                  : 'border border-[var(--color-border)] bg-white text-[var(--color-foreground)] hover:bg-[#DDE9D7]/40'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {visibleProducts.map((item) => (
+          <article
+            key={item.id}
+            className="group overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white hover:border-[#123D2B]/40"
+          >
+            <div className="relative aspect-square overflow-hidden bg-[#EFECE3] sm:aspect-[4/3]">
+              <img
+                src={resolveCategoryPhoto(item.name, item.category, item.sku)}
+                alt={`${item.name} (${item.category})`}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="space-y-1.5 p-3 sm:space-y-2 sm:p-4">
+              <div className="flex items-center justify-between gap-1 text-[11px] text-[var(--color-muted-foreground)] sm:text-xs">
+                <span className="truncate">{item.category}</span>
+                <span className="shrink-0">{item.unit_label}</span>
+              </div>
+              <h3 className="font-[family-name:var(--font-display)] text-base font-semibold leading-snug text-[var(--color-foreground)] sm:text-lg">
+                {item.name}
+              </h3>
+              <div className="flex flex-wrap items-baseline justify-between gap-1 border-t border-[var(--color-border)] pt-2.5 sm:pt-3">
+                <div>
+                  <span className="tabular-ledger text-base font-bold text-[var(--color-primary)] sm:text-lg">
+                    {formatInr(item.selling_price_paise)}
                   </span>
+                  <span className="ml-1 text-[11px] text-[var(--color-muted-foreground)] sm:ml-1.5 sm:text-xs">{item.brand}</span>
                 </div>
-                <input
-                  id="landing-cap-slider"
-                  type="range"
-                  min={500}
-                  max={1800}
-                  step={50}
-                  value={capInr}
-                  onChange={(e) => setCapInr(Number(e.target.value))}
-                  className="mt-2 w-full accent-[#113D2F]"
-                />
-              </div>
-
-              <div className="space-y-2">
-                {previewCalc.selected.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`ledger-row flex items-center justify-between gap-2 px-3 py-2 text-xs ${
-                      item.status === 'deferred' ? 'opacity-55' : ''
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <ProductThumb name={item.name} category={item.category} sku={item.sku} size="sm" />
-                      <div className="min-w-0">
-                        <div className="truncate font-semibold">{item.name}</div>
-                        <div className="text-[11px] text-[var(--color-muted-foreground)]">
-                          {item.brand} · {item.unit_label}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <div className="tabular-ledger font-bold">{formatInr(item.selling_price_paise)}</div>
-                      <div className="text-[10px] font-medium text-[var(--color-secondary)]">
-                        {item.status === 'kept' ? 'Included' : 'Deferred to stay under cap'}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="rounded-xl bg-[#113D2F] p-4 text-xs text-[#FAF8F3]">
-                <div className="flex justify-between">
-                  <span>Included Basket + Delivery</span>
-                  <span className="tabular-ledger text-base font-bold">
-                    {formatInr(previewCalc.totalPaise)}
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] text-[#CFE0D7]">
-                  {previewCalc.deferredCount > 0
-                    ? `Deferred ${previewCalc.deferredCount} flexible item(s) automatically so essentials fit ₹${capInr.toLocaleString('en-IN')}.`
-                    : `All essentials fit within your ₹${capInr.toLocaleString('en-IN')} cycle guardrail.`}
-                </p>
+                <span className="tabular-ledger text-[11px] font-medium text-[var(--color-secondary)] sm:text-xs">
+                  {item.stock_qty} in stock
+                </span>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Product Surfaces & Ecosystem Switcher */}
-      <section className="ledger-panel p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border)] pb-5">
-          <div>
-            <StatusPill label="Dual-Surface Ecosystem" tone="neutral" />
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold sm:text-3xl">
-              One deterministic pantry core across Web, Kirana Store & MCP Chat
-            </h2>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {[
-              { id: 'consumer', label: 'Household App', icon: ShoppingBasket },
-              { id: 'merchant', label: 'Kirana Portal', icon: Store },
-              { id: 'mcp', label: 'NitroStack MCP Widgets', icon: Bot },
-            ].map((t) => {
-              const Icon = t.icon;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setSurfaceTab(t.id as typeof surfaceTab)}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-                    surfaceTab === t.id
-                      ? 'bg-[var(--color-primary)] text-white'
-                      : 'border border-[var(--color-border)] bg-[var(--color-background)]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-center">
-          <div className="min-w-0 space-y-3 lg:col-span-6">
-            {surfaceTab === 'consumer' && (
-              <>
-                <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold">
-                  Household Command Center, Calendar & Copilot
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-                  See exactly what runs out next, adjust pack quantities with 1-tap calibration, authorize capped auto-ordering or vacation pauses, and converse in English or Hindi with zero mandatory LLM billing.
-                </p>
-                <ul className="space-y-2 text-xs text-[var(--color-foreground)]">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-[var(--color-secondary)]" aria-hidden="true" />
-                    <span>Integer-paise ledger audit & append-only refund tracking</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CalendarClock className="h-4 w-4 text-[var(--color-secondary)]" aria-hidden="true" />
-                    <span>Idempotent scheduled baskets with human approval gate</span>
-                  </li>
-                </ul>
-              </>
-            )}
-
-            {surfaceTab === 'merchant' && (
-              <>
-                <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold">
-                  Simulated Neighborhood Kirana Operations Console
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-                  Local kirana merchants confirm orders, flag unavailable SKUs with automatic consumer refunds via atomic Postgres RPCs, update stock & selling prices live, and progress delivery stages in real time.
-                </p>
-                <ul className="space-y-2 text-xs text-[var(--color-foreground)]">
-                  <li className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-[var(--color-secondary)]" aria-hidden="true" />
-                    <span>Role-guarded merchant APIs isolated by store ownership</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Store className="h-4 w-4 text-[var(--color-secondary)]" aria-hidden="true" />
-                    <span>No fake commercial settlement—clearly labeled demo loop</span>
-                  </li>
-                </ul>
-              </>
-            )}
-
-            {surfaceTab === 'mcp' && (
-              <>
-                <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold">
-                  16 NitroStack MCP Tools, 5 Resources & 4 Interactive Widgets
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-                  Connect NitroChat or ChatGPT directly to the NitroStack TypeScript server to inspect remaining INR budget, trigger Smart Basket optimization, approve idempotent orders, and track fulfillment inline.
-                </p>
-                <ul className="space-y-2 text-xs text-[var(--color-foreground)]">
-                  <li className="flex items-center gap-2">
-                    <Bot className="h-4 w-4 text-[var(--color-secondary)]" aria-hidden="true" />
-                    <span>4 interactive React widgets: Smart Basket, Budget Meter, Order Tracker, Calendar</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-[var(--color-secondary)]" aria-hidden="true" />
-                    <span>Bearer JWT guards enforcing household & merchant RLS parity</span>
-                  </li>
-                </ul>
-              </>
-            )}
-          </div>
-
-          <div className="min-w-0 rounded-xl border border-[var(--color-border)] bg-[#FAF8F3] p-4 sm:p-5 lg:col-span-6">
-            <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[var(--color-primary)]">
-              <span>Live Connected Kirana Catalogue Snapshot</span>
-              <span className="tabular-ledger text-[var(--color-muted-foreground)]">{products.length} SKUs shown</span>
-            </div>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {products.slice(0, 4).map((p) => (
-                <div key={p.id} className="flex items-center gap-3 rounded-lg border border-[var(--color-border)] bg-white p-2.5">
-                  <ProductThumb name={p.name} category={p.category} sku={p.sku} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-semibold">{p.name}</div>
-                    <div className="text-[11px] text-[var(--color-muted-foreground)]">
-                      {p.brand} · {p.unit_label}
-                    </div>
-                  </div>
-                  <div className="tabular-ledger text-xs font-bold text-[var(--color-primary)]">
-                    {formatInr(p.selling_price_paise)}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

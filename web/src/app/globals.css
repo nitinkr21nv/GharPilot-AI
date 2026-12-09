@@ -1,22 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #113D2F;
-  --color-secondary: #1E6B52;
-  --color-background: #FAF8F3;
-  --color-surface-subtle: #F2EFE7;
+  --color-primary: #123D2B;
+  --color-secondary: #1D5C42;
+  --color-background: #F8F6EF;
+  --color-surface-subtle: #EFF2EA;
+  --color-sage: #DDE9D7;
+  --color-honey: #E6B84E;
+  --color-honey-ink: #7A5406;
   --color-card: #FFFFFF;
-  --color-foreground: #131D19;
-  --color-muted-foreground: #4A5D55;
-  --color-border: #D9E1DA;
-  --color-accent: #C87A19;
-  --color-accent-text: #8F4F08;
-  --color-accent-soft: #FEF3C7;
+  --color-foreground: #202A23;
+  --color-muted-foreground: #515E54;
+  --color-border: #DDE4D8;
+  --color-accent: #E6B84E;
+  --color-accent-text: #7A5406;
+  --color-accent-soft: #FBF1D4;
   --color-danger: #B91C1C;
   --color-danger-soft: #FEE2E2;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -26,14 +33,14 @@
   }
 
   h1, h2, h3 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
   button:not(:disabled),
   a[href],
   select:not(:disabled),
   input:not(:disabled) {
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
   }
 
   :focus-visible {
@@ -43,23 +50,39 @@
 }
 
 .tabular-ledger {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
 
 .ledger-panel {
   background-color: var(--color-card);
   border: 1px solid var(--color-border);
-  border-radius: 1rem;
+  border-radius: 1.25rem;
 }
 
 .ledger-row {
   background-color: var(--color-background);
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

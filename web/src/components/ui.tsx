@@ -16,26 +16,26 @@ export function BrandMark({ light = false }: { light?: boolean }) {
           width="64"
           height="64"
           rx="16"
-          fill={light ? '#FAF8F3' : '#113D2F'}
+          fill={light ? '#F8F6EF' : '#123D2B'}
         />
         <path
           d="M19 42C19 28 29 20 45 20C45 36 37 45 23 45C21.5 45 20.2 44.8 19 44.3"
-          stroke={light ? '#113D2F' : '#FAF8F3'}
+          stroke={light ? '#123D2B' : '#F8F6EF'}
           strokeWidth="4"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
           d="M20 43L36 28"
-          stroke={light ? '#113D2F' : '#FAF8F3'}
+          stroke={light ? '#123D2B' : '#F8F6EF'}
           strokeWidth="3.5"
           strokeLinecap="round"
         />
-        <circle cx="44" cy="44" r="5" fill="#C87A19" />
+        <circle cx="44" cy="44" r="5" fill="#E6B84E" />
       </svg>
       <span
         className={`font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight ${
-          light ? 'text-[#FAF8F3]' : 'text-[var(--color-primary)]'
+          light ? 'text-[#F8F6EF]' : 'text-[var(--color-primary)]'
         }`}
       >
         GharPilot AI

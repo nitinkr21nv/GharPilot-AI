@@ -53,7 +53,7 @@ export default function InsightsPage() {
 
   if (loading) {
     return (
-      <AppShell mode="consumer" title="Budget & Spending Insights" subtitle="Loading integer-paise audit ledger...">
+      <AppShell mode="consumer" title="Spending & Budget" subtitle="Loading your spending summary...">
         <div className="h-56 animate-pulse rounded-2xl bg-[#E7EFEA]" />
       </AppShell>
     );
@@ -89,14 +89,14 @@ export default function InsightsPage() {
   return (
     <AppShell
       mode="consumer"
-      title="Budget & Spending Insights"
-      subtitle="Exact integer-paise spend tracking, unavailability refunds, and upcoming basket allocation."
+      title="Spending & Budget"
+      subtitle="Monthly grocery spending, unavailability refunds, and upcoming basket breakdown."
     >
       {!ledger ? (
         <EmptyState
           icon={<BarChart3 className="h-5 w-5" aria-hidden="true" />}
-          title="No budget ledger found"
-          description="Complete household setup to initialize your monthly INR guardrail."
+          title="No spending summary yet"
+          description="Complete household setup to set your monthly grocery budget."
           action={
             <Link
               href="/onboarding"
@@ -204,7 +204,7 @@ export default function InsightsPage() {
 
               {data?.activeBasket && data.activeBasket.estimated_savings_paise > 0 && (
                 <div className="mt-5 rounded-xl border border-[#CBE0D5] bg-[#EDF6F1] px-4 py-3 text-xs text-[#113D2F]">
-                  Active basket deterministic substitution savings:{' '}
+                  Active basket value-swap savings:{' '}
                   <strong className="tabular-ledger">{formatInr(data.activeBasket.estimated_savings_paise)}</strong>
                 </div>
               )}
@@ -214,7 +214,7 @@ export default function InsightsPage() {
             <section className="ledger-panel min-w-0 p-5 sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold">
-                  Append-Only Audit Ledger
+                  Spending History
                 </h2>
                 <StatusPill label={`${ledger.entries.length} entries`} tone="neutral" />
               </div>
