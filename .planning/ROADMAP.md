@@ -38,10 +38,10 @@
 - **Verification Gate:** **PASSED** (`npm test` 17/17; `verify-mcp-auth.mjs` PASS across 16 tools, 11 resources, 4 prompts, 4 widgets; `qa-non-destructive.mjs` PASS across 10 viewports; `qa-scheduler-local.mjs` PASS; `qa-isolated-e2e.mjs` PASS with 13 routes/viewports & guaranteed isolated cleanup; `web/` Next.js build 21/21; `npm run pack:check` 123 files).
 
 ### Milestone 5 — Live Cloud Deployment, NitroChat Verification & Submission Materials (Day 5)
-- [ ] **M5.1** Request ONE consolidated user approval and deploy **NitroStack MCP server** (NitroCloud, Node 20, HTTP/SSE) + **Next.js web app** (Vercel `web/` Root Directory + daily Hobby Cron `/api/cron/replenish`) + configure **Supabase Auth Redirect URLs** on `gharpilot-ai` (`thgqvprdirywiibscpnt`).
-- [ ] **M5.2** Connect live `{serviceUrl}/sse` (and `/mcp`) in **NitroStudio** / **NitroChat** (or ChatGPT Developer Mode), verify live tool/resource/prompt/widget execution, and run isolated smoke checks on deployed Vercel URL.
-- [ ] **M5.3** Finalize `README.md`, architecture diagrams, `.planning/SUBMISSION-CHECKLIST.md`, pitch presentation outline (`python-pptx` deck if approved/requested), **< 3 minute Demo Video** script, and Sample Apps submission structure.
-- [ ] **M5.4** Execute mandatory **YouTube**, **X (`@nitrostackai`)**, and **LinkedIn (`@nitrostack-ai`)** posts + official NitroStack submission after user review/approval.
+- [x] **M5.1** Request ONE consolidated user approval and deploy **NitroStack MCP server** (NitroCloud, Node 20, `/sse` HTTP+SSE, `MCP_DEMO_MODE=false`) + **Next.js web app** (Vercel `gharpilot-ai`, `Root Directory = web`, daily Hobby Cron `/api/cron/replenish`) + configure **Supabase Auth Redirect URLs** on `gharpilot-ai` (`thgqvprdirywiibscpnt`).
+- [x] **M5.2** Verify live NitroCloud `/sse` & `/mcp/health` endpoints (`verify-nitrocloud-mcp.mjs`: 16 tools, 11 resource entries, 4 prompts, all 4 `ui://widget/next-*.html` widgets, unauth denial, Bearer order lifecycle) + live NitroChat SSE connection *(platform OpenBao `403` gateway secret sync error documented honestly)* + live Vercel E2E (`verify-prod-live.mjs`).
+- [x] **M5.3** Finalize `README.md`, `LICENSE`, `submission/GharPilot-AI-Pitch-Deck.pptx` (10 slides via `python-pptx`), `submission/DEMO-SCRIPT-AND-QA.md`, `.planning/SUBMISSION.md`, and live judge demo Bearer token copy helper on `/app/assistant`.
+- [ ] **M5.4** User-owned actions: Record & upload **< 3 minute Demo Video**, publish mandatory **YouTube**, **X (`@nitrostackai`)**, and **LinkedIn (`@nitrostack-ai`)** posts, and submit via official NitroStack Cloud Submission Portal + Sample Apps repo.
 
 ---
 

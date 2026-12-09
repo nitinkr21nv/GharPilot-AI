@@ -1,21 +1,25 @@
 # GharPilot AI — Competition Submission Guide (Milestone 6)
 
-> Update live links (`VERCEL_URL`, `NITROCLOUD_URL`, `GITHUB_URL`) right after Milestone 5 deployment & approval.
+## 1. Live Submission Links
+- **GitHub Public Repository:** https://github.com/nitinkr21nv/GharPilot-AI
+- **Vercel Live Web App:** https://gharpilot-ai.vercel.app
+- **NitroCloud Live MCP Endpoint (`/sse`):** https://gharpilot-ai-6b18d82b-nitin-kumar-quadai.app.nitrocloud.ai/sse
+- **NitroCloud Health Check:** https://gharpilot-ai-6b18d82b-nitin-kumar-quadai.app.nitrocloud.ai/mcp/health
+- **NitroCloud App Console:** https://cloud.nitrostack.ai/apps/6b18d82bd0155887aed7edc9
+- **Hosted NitroChat Surface:** https://nitrochat-gharpilot-ai-chat-6b18da9b-nitin-kumar-quadai.app.nitrocloud.ai *(connects to `/sse` and discovers all 16 tools & 4 prompts; LLM gateway secret sync currently returns platform OpenBao `403`)*
+- **Under-3-Minute Demo Video (YouTube):** *Pending user screen recording & upload*
+- **Mandatory Social Posts:** X (`@nitrostackai`), LinkedIn (`@nitrostack-ai`), YouTube (`@nitrostackai`) — *Pending user recording/posting*
 
-## 1. Required Submission Links
-- **GitHub Public Repository:** `https://github.com/nitinkr21nv/GharPilot-AI` *(Pending GitHub push approval)*
-- **NitroCloud Live MCP URL (`SSE` / `Streamable HTTP`):** `Pending NitroCloud deployment`
-- **Vercel Live Web App URL:** `Pending Vercel deployment`
-- **Under-3-Minute Demo Video (YouTube):** `Pending recording`
-- **Social Posts:** X (`@nitrostackai`), LinkedIn (`@nitrostack-ai`), YouTube (`@nitrostackai`)
+## 2. Authenticated Judge Demonstration (`MCP_DEMO_MODE=false`)
+1. Open https://gharpilot-ai.vercel.app and click **Try GharPilot Demo** -> **Consumer Demo** (creates an isolated visitor sandbox via `clone_demo_household_for_user`).
+2. Visit https://gharpilot-ai.vercel.app/app/assistant and click **Copy My Session Bearer JWT** in the *NitroStack MCP Connection* card (exposes ONLY your active visitor session token, zero server secrets).
+3. Connect **NitroStudio** (`Add Server -> Other Project -> HTTP/SSE`, URL `https://gharpilot-ai-6b18d82b-nitin-kumar-quadai.app.nitrocloud.ai/sse`, Auth = `Bearer Token`) or any MCP client to execute all 16 tools, 4 domain resource templates, 4 prompts, and 4 interactive React widgets against your isolated sandbox.
+4. Open https://gharpilot-ai.vercel.app/login in another window and click **Merchant Demo** to watch real two-sided simulated kirana fulfillment & refunds.
 
-## 2. Under-3-Minute Demo Script (`2:45` Target)
-1. **`0:00–0:25` Hook & Problem:** Households rebuild 15–35 staple items weekly; `bbDaily` closed in 18 cities; quick-commerce fees & unguarded budgets inflate monthly spend.
-2. **`0:25–0:50` 3D Pantry Landing & Consumer Demo (`/` -> `/app`):** Interact with the 3D Pantry Carousel & budget-cap simulator, click **Consumer Demo**, show pantry low-stock signals and remaining INR monthly budget ledger.
-3. **`0:50–1:40` NitroStack MCP + Widgets + Bilingual AI (`/app/assistant` & NitroChat):** Show MCP tools (`generate_smart_basket`, `optimize_basket_budget`, `approve_basket`, `place_approved_order`) + inline `smart-basket` & `budget-meter` widgets enforcing `must_have` protection and integer-paise math.
-4. **`1:40–2:25` Two-Sided Simulated Kirana Loop (`/merchant` -> `/app/orders`):** Accept/partially adjust order in `/merchant`, show automatic refund ledger entry and real-time order tracking update.
-5. **`2:25–2:45` Architecture & Wrap:** Highlight zero paid AI API dependency (open-weight `all-MiniLM-L6-v2` + deterministic EN/HI engine), Supabase RLS, and NitroCloud deployment. *GharPilot AI — Set Once. Stay Stocked.*
+## 3. Pitch Presentation & Script Assets
+- Editable 10-slide 16:9 PowerPoint deck: `submission/GharPilot-AI-Pitch-Deck.pptx`
+- Timed `2:45` Demo Script, Backup Plan & Jury Q&A: `submission/DEMO-SCRIPT-AND-QA.md`
 
-## 3. Social Post Templates (Fill Live Links Before Posting)
-- **X (`@nitrostackai`):** Built **GharPilot AI** (*Set Once. Stay Stocked.*) for the `@nitrostackai` Buildathon! An MCP-powered household essentials replenishment & deterministic INR budget optimizer with 16 `@Tool`s, 4 interactive `@Widget`s, Three.js 3D Pantry Landing, and a live simulated Kirana portal. Demo & repo: `<URLs>`
-- **LinkedIn (`@nitrostack-ai`):** Structured project story covering BigBasket/`bbDaily` inspiration, why MCP connects pantry state + deterministic paise budget guardrails + kirana stock, `@nitrostack/core` + `@nitrostack/widgets` + Next.js + Three.js + Supabase RLS architecture, and links (tagging `@nitrostack-ai`).
+## 4. Social Post Templates (Attach Demo Video Clip/URL Before Posting)
+- **X (`@nitrostackai`):** Built **GharPilot AI** (*Set Once. Stay Stocked.*) for the `@nitrostackai` Buildathon! An MCP-powered household essentials replenishment & deterministic INR budget optimizer with 16 `@Tool`s, 4 interactive `@Widget`s, Three.js 3D Pantry Landing, and a live simulated Kirana portal. Live App: https://gharpilot-ai.vercel.app | Repo: https://github.com/nitinkr21nv/GharPilot-AI
+- **LinkedIn (`@nitrostack-ai`):** Excited to share **GharPilot AI** (*Set Once. Stay Stocked.*), built for the NitroStack Buildathon (`@nitrostack-ai`). Reimagining weekly grocery cart fatigue and discontinued daily essentials subscriptions by combining `@nitrostack/core` MCP tools & React `@nitrostack/widgets` with deterministic integer-paise budget guardrails, no-barcode EMA burn estimation, Supabase RLS, a Three.js/R3F pantry showcase, and a two-sided local kirana portal. Live demo: https://gharpilot-ai.vercel.app | Code: https://github.com/nitinkr21nv/GharPilot-AI

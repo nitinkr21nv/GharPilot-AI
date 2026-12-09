@@ -8,10 +8,10 @@ GharPilot AI is an **MCP-powered household essentials replenishment and determin
 
 ## Live Deployment & Demo Status
 
-> Deployment approval is requested in Milestone 5 before public publishing.
-
-- **Consumer & Merchant Web App (Vercel):** Pending Milestone 5 deployment (`Root Directory: web/`)
-- **NitroStack MCP Server (NitroCloud):** Pending Milestone 5 deployment (`Node >=20`, Streamable HTTP `/mcp` & SSE `/sse`)
+- **Consumer & Merchant Web App (Vercel):** [https://gharpilot-ai.vercel.app](https://gharpilot-ai.vercel.app) (`Root Directory: web/`)
+- **NitroStack MCP Server (NitroCloud):** `https://gharpilot-ai-6b18d82b-nitin-kumar-quadai.app.nitrocloud.ai/sse` (Health: `/mcp/health`, strict Bearer auth with `MCP_DEMO_MODE=false`)
+- **Hosted NitroChat Instance:** `https://nitrochat-gharpilot-ai-chat-6b18da9b-nitin-kumar-quadai.app.nitrocloud.ai` *(connects cleanly to all 16 tools and 4 prompts over `/sse`; chat LLM execution currently blocked by a NitroCloud platform OpenBao vault `403` gateway secret sync error — use `/app/assistant` or any Bearer-authenticated MCP client such as NitroStudio / ChatGPT Developer Mode)*
+- **Source Repository:** [https://github.com/nitinkr21nv/GharPilot-AI](https://github.com/nitinkr21nv/GharPilot-AI)
 - **Simulated Merchant Disclaimer:** Local kirana catalogs, inventory counts, and pay-on-delivery orders use **simulated demonstration data and transactions** in Supabase. GharPilot AI does not scrape third-party grocery apps or execute real financial charges.
 
 ---
@@ -189,17 +189,20 @@ npm run pack:check
 
 ## Verified Local Checks & Honest Limitations
 
-### Verified Pre-Deploy Checks
+### Verified Pre-Deploy & Live Cloud Checks
 - **Unit & Guard Tests (`npm test`):** `17/17` passing (paise delivery threshold, 3-phase budget optimizer, EMA consumption estimation, bilingual EN/HI NL parser, auth guards, PG error mapping).
-- **MCP Protocol & Auth (`verify-mcp-auth.mjs`):** `16` tools, `11` registered resource entries (4 domain templates + health + widget HTML), `4` prompts, `4` domain widgets verified with Supabase Bearer JWTs, cross-household isolation, role-escalation denial, idempotency retry protection, merchant fulfillment lifecycle, and cleanup.
-- **Browser & Responsive QA (`qa-non-destructive.mjs`, `qa-isolated-e2e.mjs`, `qa-scheduler-local.mjs`):** Verified unauth `307`/`401` gates, `1440px`/`1280px`/`768px`/`390px`/`375px` viewports with zero horizontal overflow and zero broken images, WebGL + `prefers-reduced-motion` fallbacks, keyboard focus, `Xenova/all-MiniLM-L6-v2` live browser matching, isolated consumer-to-merchant partial-fulfillment & refund flows, and clean Next.js `21/21` route build (`web/`).
+- **Live Cloud Verification (`https://gharpilot-ai.vercel.app` & NitroCloud `/sse`):**
+  - NitroCloud `/sse` (`MCP_DEMO_MODE=false`): verified `unauthDenied: true`, Bearer JWT authentication, `16` tools, `11` resource entries (4 domain templates + 4 widget HTML bundles + health), `4` prompts, end-to-end `generate_smart_basket` -> `approve_basket` -> `place_approved_order` -> `track_order`, and clean `/mcp/health` (`200 OK`).
+  - Live Vercel E2E (`verify-prod-live.mjs`): verified desktop (`1440px`) + mobile (`375px`) zero-overflow rendering, WebGL 3D Pantry Canvas, unauthenticated `/app -> /login` & `/api/cron/replenish` (`401`) gates, role-escalation block (`403`), live browser `Xenova/all-MiniLM-L6-v2` inference, opt-in `Qwen2.5-0.5B-Instruct` progressive download bar + `deterministicFallbackActive`, isolated consumer-to-merchant delivery flow, and guaranteed cleanup.
+- **Local Pre-Deploy Browser QA (`qa-non-destructive.mjs`, `qa-isolated-e2e.mjs`, `qa-scheduler-local.mjs`):** Verified `1440px`/`1280px`/`768px`/`390px`/`375px` viewports, `prefers-reduced-motion` SVG fallback, keyboard focus, partial adjustment + cancel/refund flows, and clean Next.js `21/21` route build (`web/`).
 
 ### Known Limitations
 - **Simulated Merchant & Payment Ledger:** All kirana catalogs and pay-on-delivery/UPI references simulate local commerce; no real payments or external grocery APIs are called.
+- **NitroCloud Hosted NitroChat Gateway & Streamable HTTP:** NitroChat successfully lists all 16 MCP tools and 4 prompts over `/sse`, but LLM turns return `503` (`NitroChat Gateway is not configured`) due to a platform OpenBao `403` secret sync error during `Redeploy & Re-sync`. Direct `POST /mcp` returned `500` while `/sse` + `/mcp/messages` works end-to-end (`200`/`202`).
 - **Public Email Signup Rate Limit:** `/signup` preserves Supabase email verification and uses Supabase Free-tier default SMTP, which enforces low hourly email rate limits during repeated signup bursts.
 - **Supabase Auth Leaked Password Protection:** Disabled on Supabase Free tier (Pro plan feature).
-- **Opt-In Local LLM Weights:** `onnx-community/Qwen2.5-0.5B-Instruct` (~350MB ONNX) is opt-in in the browser so first visits stay fast; headless QA verified `Xenova/all-MiniLM-L6-v2` live inference and deterministic fallback rather than downloading the 350MB generator weights.
-- **Scheduled Cron Timing:** `web/vercel.json` configures once-daily `/api/cron/replenish` (`0 1 * * *`) matching Vercel Hobby limits; live cloud cron firing is verified after deployment.
+- **Opt-In Local LLM Weights:** `onnx-community/Qwen2.5-0.5B-Instruct` (~350MB ONNX) is opt-in in the browser so first visits stay fast; live verification confirmed the progressive download UI + deterministic fallback without blocking on a full 350MB transfer in headless Chromium.
+- **Scheduled Cron Timing:** `web/vercel.json` configures once-daily `/api/cron/replenish` (`0 1 * * *`) matching Vercel Hobby limits; unauthenticated cron `401` is verified live, while timed daily dispatch has not yet elapsed post-deploy.
 
 ---
 

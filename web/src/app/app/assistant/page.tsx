@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bot, CheckCircle2, Cpu, Search, Send, Sparkles } from 'lucide-react';
+import { Bot, CheckCircle2, Copy, Cpu, Search, Send, Sparkles } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { ProductThumb } from '@/components/ProductThumb';
 import { FeedbackBanner, StatusPill } from '@/components/ui';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import {
   generateOnDeviceExplanation,
   INSTRUCT_MODEL_ID,
@@ -96,6 +97,24 @@ export default function AssistantPage() {
     message: 'Optional client-side explanation model (~350MB ONNX)',
     modelId: INSTRUCT_MODEL_ID,
   });
+  const [mcpCopied, setMcpCopied] = useState<'url' | 'token' | null>(null);
+
+  const liveMcpSseUrl =
+    process.env.NEXT_PUBLIC_MCP_SSE_URL ||
+    'https://gharpilot-ai-6b18d82b-nitin-kumar-quadai.app.nitrocloud.ai/sse';
+
+  const handleCopySessionBearer = async () => {
+    const sb = createSupabaseBrowserClient();
+    const { data } = await sb.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) {
+      setActionError('Active session token unavailable; please sign in again.');
+      return;
+    }
+    await navigator.clipboard.writeText(token);
+    setMcpCopied('token');
+    setTimeout(() => setMcpCopied(null), 2500);
+  };
 
   useEffect(() => {
     fetch('/api/household')
@@ -446,6 +465,43 @@ export default function AssistantPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className="ledger-panel space-y-2.5 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-[family-name:var(--font-display)] text-base font-semibold">
+                NitroStack MCP Connection
+              </h2>
+              <StatusPill label="RLS Bearer Auth" tone="success" />
+            </div>
+            <p className="text-xs leading-relaxed text-[var(--color-muted-foreground)]">
+              Connect NitroStudio or an MCP client over SSE using your isolated session&apos;s Supabase Bearer token (`MCP_DEMO_MODE=false` enforced).
+            </p>
+            <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 font-mono text-[11px] break-all">
+              {liveMcpSseUrl}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(liveMcpSseUrl);
+                  setMcpCopied('url');
+                  setTimeout(() => setMcpCopied(null), 2000);
+                }}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-semibold hover:bg-[#EDF3EF]"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{mcpCopied === 'url' ? 'Copied Endpoint' : 'Copy MCP SSE URL'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopySessionBearer}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--color-secondary)]"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{mcpCopied === 'token' ? 'Copied Bearer JWT' : 'Copy My Session Bearer JWT'}</span>
+              </button>
             </div>
           </div>
         </aside>

@@ -1,0 +1,17 @@
+references/
+node_modules/
+src/widgets/node_modules/
+web/node_modules/
+dist/
+.next/
+web/.next/
+src/widgets/out/
+.env
+.env.*
+!.env.example
+!web/.env.example
+.git/
+*.mp4
+*.mov
+*.zip
+*.log
