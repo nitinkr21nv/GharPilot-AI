@@ -178,14 +178,14 @@ npm --prefix web install
 Copy `.env.example` -> `.env` (MCP server) and `web/.env.example` -> `web/.env.local` (Next.js app).
 
 - **Root `.env` variable names:**
-  `NODE_ENV`, `MCP_TRANSPORT_TYPE`, `HOST`, `PORT`, `ENABLE_CORS`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY` *(or legacy `SUPABASE_SERVICE_ROLE_KEY`)*, `MCP_DEMO_MODE`, `DEMO_CONSUMER_EMAIL`, `DEMO_CONSUMER_PASSWORD`, `DEMO_MERCHANT_EMAIL`, `DEMO_MERCHANT_PASSWORD`, `HF_API_TOKEN` *(optional)*, `HF_MODEL_ID` *(optional)*.
+  `NODE_ENV`, `MCP_TRANSPORT_TYPE`, `NITROSTACK_APP_MODE` (`universal`), `HOST`, `PORT`, `ENABLE_CORS`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY` *(or legacy `SUPABASE_SERVICE_ROLE_KEY`)*, `MCP_DEMO_MODE`, `DEMO_CONSUMER_EMAIL`, `DEMO_CONSUMER_PASSWORD`, `DEMO_MERCHANT_EMAIL`, `DEMO_MERCHANT_PASSWORD`, `HF_API_TOKEN` *(optional)*, `HF_MODEL_ID` *(optional)*.
 - **Web `web/.env.local` variable names:**
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`, `CRON_SECRET`, `DEMO_CONSUMER_EMAIL`, `DEMO_CONSUMER_PASSWORD`, `DEMO_MERCHANT_EMAIL`, `DEMO_MERCHANT_PASSWORD`, `MCP_SERVER_URL`.
 
 ### Build & Run
 ```bash
 npm run build                  # Compile NitroStack TypeScript server + 5 widget HTML bundles
-npm test                       # Compile TS & run 17 unit/guard/domain tests
+npm test                       # Compile TS & run 18 unit/guard/domain tests
 npm --prefix web run build     # Next.js TypeScript check, ESLint & 21-route production build
 npm --prefix web run dev       # Start local web UI (http://localhost:3005)
 ```
@@ -200,16 +200,17 @@ npm --prefix web run dev       # Start local web UI (http://localhost:3005)
 - **Zero Client Secrets:** `SUPABASE_SECRET_KEY` and `CRON_SECRET` never use `NEXT_PUBLIC_*` prefixes and are never logged or bundled client-side.
 
 ### Latest Verified Results
-- **Unit, Domain & Guard Suite (`npm test`):** **17/17 passing** (paise delivery cliff, 3-phase budget optimizer, EMA cycle adaptation, bilingual EN/HI parser, zero-paid-key fallback, auth guards, PG error translator).
-- **Web Production Build (`npm --prefix web run build`):** **21/21 routes** compiled, linted, and type-checked cleanly.
-- **Desktop & Mobile Visual Verification (Local `next start` + Playwright on release branch):** Verified `1440px` and `390px` viewports with `0` horizontal overflow, `0` console errors, `0` broken images across landing (`20/20`), consumer app (`12/12`), and merchant portal (`5/5`), visible `h1` under `prefers-reduced-motion: reduce`, mobile navigation menu toggle, and distinct editorial product images across dairy, oils, staples, beverages, and home care.
-- **NitroCloud `/sse` Verification (`verify-nitrocloud-mcp.mjs` on commit `8dc7319`):** Confirmed `/mcp/health` `200 OK`, unauthenticated denial (`unauthDenied: true`), Bearer JWT connection, `16` tools, `4` prompts, `11` resource entries (including compiled widget HTML sizes `153KB–158KB`), and isolated order creation/tracking (`GP-1026`).
-- **Pre-Redesign Cloud Consumer->Merchant E2E (`b27b063`, unchanged backend `src/domain/` & Postgres RPCs):** Verified full simulated delivery lifecycle, browser `Xenova/all-MiniLM-L6-v2` semantic search, and `/api/cron/replenish` `401` guard.
+- **Unit, Domain & Guard Suite (`npm test`):** **18/18 passing** (paise delivery cliff, 3-phase budget optimizer + swap-then-deferral savings reconciliation, EMA cycle adaptation, bilingual EN/HI parser, zero-paid-key fallback, auth guards, PG error translator).
+- **Web Production Build (`npm --prefix web run build`):** **21/21 routes** compiled, linted, and type-checked cleanly (`49b8272` live on Vercel).
+- **Local Stabilized MCP Server Verification (`49b8272`):** Verified `version: "2025-06-18"` (`POST /mcp` returns `200` + session ID), `GET /sse` with `25s` `: keep-alive\n\n` frames and disabled HTTP socket timeout, `NITROSTACK_APP_MODE=universal` (`text/html;profile=mcp-app` + `_meta.ui.resourceUri` + `_meta['openai/outputTemplate']`), compact non-truncated basket output, and read-only authenticated tool execution.
+- **Desktop & Mobile Read-Only Regression (`49b8272` Live Vercel):** Verified `/`, `/login`, `/app`, `/app/calendar`, `/app/orders`, `/app/insights`, `/app/assistant`, and `/merchant` at `1440px` and `390px` with `0` horizontal overflow, `0` console errors, `0` broken images, and `/api/cron/replenish` `401` guard.
+- **Live NitroCloud `/sse` (`v3` / `8dc7319`):** Confirmed `/mcp/health` `200 OK`, unauthenticated rejection, Bearer JWT authentication, `16` tools, `4` prompts, `11` resources, repeated read-only execution (`get_household_profile`, `search_merchant_catalogue`, `get_remaining_budget`), and clean reconnection.
 
 ### Known Limitations
-- **Hosted NitroChat UI (`FAIL` — Platform-Side Blocker):** Hosted NitroChat connects to `/sse` and lists tools/prompts, but `POST /api/chat` fails (`503`), `Redeploy & Re-sync` returns an internal OpenBao vault `403`, `/chat/ai-model` exposes no BYOK fields, and `/api/config` currently times out. External SSE MCP clients using `/app/assistant`'s **Copy My Session Token** work reliably.
-- **Direct Streamable HTTP `POST /mcp`:** Returns `-32603` / `500` behind NitroCloud's ingress proxy; `/sse` + `/mcp/messages` is the working production transport.
-- **Widget Host Rendering (`NOT VERIFIED` locally):** All 4 compiled `@nitrostack/widgets` HTML resources load via `resources/read`, while interactive iframe rendering inside NitroStudio desktop or hosted NitroChat has not been verified locally.
+- **NitroCloud Step 4 Promotion & Hosted NitroChat (`FAIL` — Platform-Side Blockers):**
+  - NitroCloud `v3` (`8dc7319`) remains **Live (Production)** (`mcpLive: true`), while subsequent builds (`v4` docs-only, `v5` polish, and `v6`/`v7` stabilization `49b8272` which initialized all `16 tools, 4 resources, 4 prompts, Mode: UNIVERSAL` inside the container) all failed at **Step 4: Deploying your MCP App to NitroStack Cloud** on NitroCloud's deployment plane. Because `v3` remains active on NitroCloud until Step 4 promotion succeeds, live NitroCloud still runs pre-`49b8272` code (`version: "2026-07-28"` where direct `POST /mcp` returns `500 -32603` and idle `/sse` lacks `25s` keep-alive pings beyond proxy timeouts).
+  - Hosted NitroChat (`https://nitrochat-gharpilot-ai-chat-6b18da9b-nitin-kumar-quadai.app.nitrocloud.ai`) shows **Failed** (`chatLive: false`, `"Chat deployment failed — Request failed with status code 502"` on `/chat`, `/embed` pending, `/api/config` timeout, and prior OpenBao `403` secret sync error). External SSE MCP clients using `/app/assistant`'s **Copy My Session Token** work reliably.
+- **Widget Host Rendering (`NOT VERIFIED` locally):** All 4 compiled `@nitrostack/widgets` HTML resources load via `resources/read`, while interactive iframe rendering inside NitroStudio desktop (`com.nitrostack.studio` UI, 30-item canvas display limit across 31 tools/resources/prompts) or hosted NitroChat has not been verified programmatically.
 - **Optional Large Model & Timed Daily Cron (`NOT VERIFIED` live):** Opt-in `Qwen2.5-0.5B-Instruct` (~350MB browser download) and scheduled daily execution (`0 1 * * *` in `web/vercel.json`) rely on deterministic EN/HI fallback and manual/cron-secret triggers when not explicitly invoked.
 
 ---
