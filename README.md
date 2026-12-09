@@ -2,7 +2,7 @@
 
 **Set Once. Stay Stocked.**
 
-GharPilot AI is an **MCP-powered household essentials replenishment and deterministic budget-optimization platform** built with the official **NitroStack TypeScript SDK** (`@nitrostack/core`, `@nitrostack/cli`, `@nitrostack/widgets`), **Next.js App Router** (`web/`), **Three.js / React Three Fiber**, **Supabase Postgres + RLS**, and **free open-weight AI inference** (with zero mandatory paid AI API keys).
+GharPilot AI is an **MCP-powered household essentials replenishment and deterministic budget-optimization platform** built with the official **NitroStack TypeScript SDK** (`@nitrostack/core`, `@nitrostack/cli`, `@nitrostack/widgets`), **Next.js App Router** (`web/`), **editorial grocery photography**, **Supabase Postgres + RLS**, and **free open-weight AI inference** (with zero mandatory paid AI API keys).
 
 ---
 
@@ -10,7 +10,7 @@ GharPilot AI is an **MCP-powered household essentials replenishment and determin
 
 - **Consumer & Merchant Web App (Vercel):** [https://gharpilot-ai.vercel.app](https://gharpilot-ai.vercel.app) (`Root Directory: web/`)
 - **NitroStack MCP Server (NitroCloud):** `https://gharpilot-ai-6b18d82b-nitin-kumar-quadai.app.nitrocloud.ai/sse` (Health: `/mcp/health`, strict Bearer auth with `MCP_DEMO_MODE=false`)
-- **Hosted NitroChat Instance:** `https://nitrochat-gharpilot-ai-chat-6b18da9b-nitin-kumar-quadai.app.nitrocloud.ai` *(connects cleanly to all 16 tools and 4 prompts over `/sse`; chat LLM execution currently blocked by a NitroCloud platform OpenBao vault `403` gateway secret sync error — use `/app/assistant` or any Bearer-authenticated MCP client such as NitroStudio / ChatGPT Developer Mode)*
+- **Hosted NitroChat Instance:** `https://nitrochat-gharpilot-ai-chat-6b18da9b-nitin-kumar-quadai.app.nitrocloud.ai` *(connects cleanly to all 16 tools and 4 prompts over `/sse`; chat LLM turns currently fail with `503` / OpenBao vault `403` platform secret-sync error & `/api/config` timeout — use `/app/assistant` or any Bearer-authenticated MCP client such as NitroStudio / ChatGPT Developer Mode via `/app/assistant` -> `Copy My Session Token`)*
 - **Source Repository:** [https://github.com/nitinkr21nv/GharPilot-AI](https://github.com/nitinkr21nv/GharPilot-AI)
 - **Simulated Merchant Disclaimer:** Local kirana catalogs, inventory counts, and pay-on-delivery orders use **simulated demonstration data and transactions** in Supabase. GharPilot AI does not scrape third-party grocery apps or execute real financial charges.
 
@@ -55,7 +55,7 @@ GharPilot AI bridges **consumer household preferences, deterministic budget math
                                   |
 +---------------------------------+---------------------------------+
 |  Next.js App Router Web App (web/ — Deployed on Vercel)           |
-|  - / (Immersive Three.js / R3F / GSAP 3D Pantry Landing)          |
+|  - / (Editorial Pantry & Budget Showcase Landing)                     |
 |  - /app (Consumer Command Center, Basket, Calendar, Insights, AI) |
 |  - /merchant (Simulated Kirana Queue, Partial Adjust & Inventory) |
 |  - /api/cron/replenish (CRON_SECRET-guarded scheduled basket prep)|
@@ -115,7 +115,7 @@ GharPilot AI centers the official NitroStack TypeScript SDK at the repository ro
 
 - **MCP Backend:** NitroStack SDK (`@nitrostack/core`, `@nitrostack/cli`, `@nitrostack/widgets`), TypeScript 5.7, Zod, Node 20 (`engines >=20.0.0`, `.nvmrc = 20`)
 - **Frontend:** Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 4, Lucide React
-- **3D & Motion:** Three.js, `@react-three/fiber`, `@react-three/drei`, GSAP (`ScrollTrigger`), Lenis (with `aria-hidden="true"` canvas, WebGL error boundary, and `prefers-reduced-motion` SVG fallback)
+- **UI & Design:** Botanical Pantry & Ledger design system (`#123D2B` Forest Green, `#F8F6EF` Warm Ivory, `#E6B84E` Honey Accent), local optimized WebP editorial grocery photography, Tailwind CSS 4, Lucide React
 - **Database & Auth:** Supabase Postgres 17, Row-Level Security (RLS), `@supabase/ssr`
 - **AI / ML:** `@huggingface/transformers` (`Xenova/all-MiniLM-L6-v2`, opt-in `onnx-community/Qwen2.5-0.5B-Instruct`) + deterministic bilingual EN/HI parser
 
@@ -180,9 +180,9 @@ npm run pack:check
 
 ## Demo Walkthrough
 
-1. **Landing Page (`/`):** Explore the interactive 3D Pantry Carousel, scroll-driven replenishment story, and live monthly budget-cap simulator (`Try GharPilot Demo` / `Explore How It Works`).
-2. **Consumer Demo (`/login` -> Consumer Demo):** Spawns an isolated ephemeral demo household cloned via `clone_demo_household_for_user` -> review low-stock staples, optimize the Smart Basket, toggle Vacation Mode or replenishment schedule, and place an approved order.
-3. **Bilingual AI Copilot (`/app/assistant`):** Ask *"We are running low on milk"*, *"Prepare my basket under ₹1,200"*, or *"Kitna budget bacha hai?"* -> confirm the proposed database mutation card and run semantic product search via `Xenova/all-MiniLM-L6-v2`.
+1. **Landing Page (`/`):** Explore the editorial household pantry showcase, live monthly grocery budget preview, and real kirana SKU catalogue (`Try GharPilot` / `See how it works`).
+2. **Consumer Demo (`/login` -> Consumer Demo):** Spawns an isolated Personal Demo household cloned via `clone_demo_household_for_user` -> review low-stock staples in **Overview** & **My Pantry**, run **Build My Grocery Basket**, toggle Vacation Mode or replenishment schedule, and place an approved order.
+3. **Bilingual AI Copilot (`/app/assistant`):** Ask *"We are running low on milk"*, *"Prepare my basket under ₹1,200"*, or *"Kitna budget bacha hai?"* -> confirm the proposed database mutation card, run semantic product search via `Xenova/all-MiniLM-L6-v2`, or expand **For judges & developers — NitroStack MCP** to copy the `/sse` URL & session token.
 4. **Merchant Operations (`/login` -> Merchant Demo -> `/merchant`):** View incoming simulated kirana orders, accept/partially adjust/reject orders, edit SKU prices and stock counts, and advance delivery states (`confirmed` -> `packed` -> `out_for_delivery` -> `delivered`).
 
 ---
@@ -192,13 +192,14 @@ npm run pack:check
 ### Verified Pre-Deploy & Live Cloud Checks
 - **Unit & Guard Tests (`npm test`):** `17/17` passing (paise delivery threshold, 3-phase budget optimizer, EMA consumption estimation, bilingual EN/HI NL parser, auth guards, PG error mapping).
 - **Live Cloud Verification (`https://gharpilot-ai.vercel.app` & NitroCloud `/sse`):**
-  - NitroCloud `/sse` (`MCP_DEMO_MODE=false`): verified `unauthDenied: true`, Bearer JWT authentication, `16` tools, `11` resource entries (4 domain templates + 4 widget HTML bundles + health), `4` prompts, end-to-end `generate_smart_basket` -> `approve_basket` -> `place_approved_order` -> `track_order`, and clean `/mcp/health` (`200 OK`).
-  - Live Vercel E2E (`verify-prod-live.mjs`): verified desktop (`1440px`) + mobile (`375px`) zero-overflow rendering, WebGL 3D Pantry Canvas, unauthenticated `/app -> /login` & `/api/cron/replenish` (`401`) gates, role-escalation block (`403`), live browser `Xenova/all-MiniLM-L6-v2` inference, opt-in `Qwen2.5-0.5B-Instruct` progressive download bar + `deterministicFallbackActive`, isolated consumer-to-merchant delivery flow, and guaranteed cleanup.
-- **Local Pre-Deploy Browser QA (`qa-non-destructive.mjs`, `qa-isolated-e2e.mjs`, `qa-scheduler-local.mjs`):** Verified `1440px`/`1280px`/`768px`/`390px`/`375px` viewports, `prefers-reduced-motion` SVG fallback, keyboard focus, partial adjustment + cancel/refund flows, and clean Next.js `21/21` route build (`web/`).
+  - NitroCloud `/sse` (`MCP_DEMO_MODE=false`): verified `/mcp/health` (`200 OK`), `unauthDenied: true`, Bearer JWT authentication, `16` tools, `11` resource entries (4 domain templates + 4 compiled `@nitrostack/widgets` HTML bundles + health), `4` prompts, and isolated `generate_smart_basket` -> `approve_basket` -> `place_approved_order` -> `track_order` execution + cleanup. *(Interactive widget rendering inside NitroStudio desktop or hosted NitroChat UI is `NOT VERIFIED` locally because NitroStudio desktop is not installed on the test machine and NitroChat LLM execution is blocked platform-side.)*
+  - Live Vercel Post-Redesign Smoke (`verify-post-release.mjs` on commit `8dc7319`): verified desktop (`1440px`) + mobile (`390px`) zero-overflow rendering, `20/20` editorial WebP images loaded, Personal Demo -> `/app` (`Overview`, `My Pantry`, `Your Smart Basket`, `Build My Grocery Basket`, `View Spending`), `/api/merchant` `403` cross-role guard, `/app/assistant` judge panel, and `/merchant` demo login (`0` console errors).
+  - Pre-Redesign Live E2E (`b27b063`, unchanged backend `src/domain/` & Postgres RPCs): verified consumer-to-merchant order fulfillment lifecycle (`delivered`), `Xenova/all-MiniLM-L6-v2` browser inference, opt-in `Qwen2.5-0.5B-Instruct` progressive UI + deterministic fallback, and `/api/cron/replenish` `401` guard.
 
 ### Known Limitations
 - **Simulated Merchant & Payment Ledger:** All kirana catalogs and pay-on-delivery/UPI references simulate local commerce; no real payments or external grocery APIs are called.
-- **NitroCloud Hosted NitroChat Gateway & Streamable HTTP:** NitroChat successfully lists all 16 MCP tools and 4 prompts over `/sse`, but LLM turns return `503` (`NitroChat Gateway is not configured`) due to a platform OpenBao `403` secret sync error during `Redeploy & Re-sync`. Direct `POST /mcp` returned `500` while `/sse` + `/mcp/messages` works end-to-end (`200`/`202`).
+- **NitroCloud Hosted NitroChat Gateway & Streamable HTTP:** NitroChat listed the 16 MCP tools and 4 prompts over `/sse`, but LLM turns fail (`503` gateway not configured due to a platform OpenBao `403` secret sync error during `Redeploy & Re-sync`, and `/api/config` currently times out). Direct `POST /mcp` returned `-32603`/`500` while `/sse` + `/mcp/messages` works end-to-end (`200`/`202`).
+- **Interactive Widget Host Rendering:** All 4 `@nitrostack/widgets` HTML bundles compile and are served over `resources/read` (`ui://widget/next-*.html`), but live host iframe rendering in NitroStudio/NitroChat remains `NOT VERIFIED`.
 - **Public Email Signup Rate Limit:** `/signup` preserves Supabase email verification and uses Supabase Free-tier default SMTP, which enforces low hourly email rate limits during repeated signup bursts.
 - **Supabase Auth Leaked Password Protection:** Disabled on Supabase Free tier (Pro plan feature).
 - **Opt-In Local LLM Weights:** `onnx-community/Qwen2.5-0.5B-Instruct` (~350MB ONNX) is opt-in in the browser so first visits stay fast; live verification confirmed the progressive download UI + deterministic fallback without blocking on a full 350MB transfer in headless Chromium.

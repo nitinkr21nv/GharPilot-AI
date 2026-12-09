@@ -10,15 +10,15 @@
 ## 1. Live Demo Script (`2:45`)
 
 ### `0:00 – 0:25` | Hook & Problem
-- **Visual:** Show Slide 1 -> Live Landing Page `/` (`1440px` 3D Pantry Carousel + scroll story).
+- **Visual:** Show Slide 1 -> Live Landing Page `/` (`1440px` editorial pantry hero, live Smart Basket preview, and neighbourhood kirana showcase).
 - **Narration:** *"Every weekend, millions of households rebuild the exact same 20-item grocery cart on BigBasket or quick commerce. `bbDaily` shut down across 18 cities, quick-commerce apps add handling and surge fees on routine staples, and unguarded carts quietly blow past monthly budgets. I built **GharPilot AI — Set Once, Stay Stocked** — using the official NitroStack TypeScript MCP SDK."*
 
-### `0:25 – 0:55` | 3D Landing -> Isolated Consumer Demo (`/` -> `/login` -> `/app`)
-- **Visual:** Interact briefly with the live Smart Basket Cap Simulator -> click **Try GharPilot Demo** -> **Consumer Demo** -> `/app`.
+### `0:25 – 0:55` | Landing -> Isolated Consumer Demo (`/` -> `/login` -> `/app`)
+- **Visual:** Click **Try GharPilot** -> **Consumer Demo** (`Personal Demo`) -> `/app` (**Overview**, **My Pantry**, **Your Smart Basket**), then click **Build My Grocery Basket**.
 - **Narration:** *"GharPilot tracks staple burn rates using household size, confirmed purchase intervals, and one-tap Low or Plenty signals — zero manual barcode scanning. Every calculation runs deterministically in integer paise. Look at our upcoming basket: it flags staples running low, protects must-have essentials, and swaps luxury packs for value brands when a cap tightens."*
 
-### `0:55 – 1:35` | Bilingual AI Copilot, ONNX Search & MCP Session (`/app/assistant`)
-- **Visual:** Open `/app/assistant`, run **all-MiniLM-L6-v2** search (`"roti flour"`), type `"We are running low on milk"`, click confirmation button, highlight **Copy My Session Bearer JWT** + NitroCloud `/sse`.
+### `0:55 – 1:35` | Bilingual Kitchen Assistant, ONNX Search & MCP Session (`/app/assistant`)
+- **Visual:** Open `/app/assistant`, run **all-MiniLM-L6-v2** search (`"roti flour"`), type `"We are running low on milk"`, click confirmation button, expand **For judges & developers — NitroStack MCP** -> highlight **Copy My Session Token** + NitroCloud `/sse`.
 - **Narration:** *"GharPilot runs with zero paid AI API keys. Clients can load Apache-2.0 all-MiniLM-L6-v2 locally in the browser for semantic matching or use our deterministic English and Hindi copilot to trigger confirmed state updates. Behind the scenes, our NitroStack MCP server exposes 16 guarded tools, 4 resource templates, 4 prompts, and 4 interactive React widgets enforcing strict Bearer JWT + Postgres RLS isolation."*
 
 ### `1:35 – 2:20` | Two-Sided Kirana Fulfillment (`/app` -> `/merchant` -> `/app/orders`)
@@ -33,7 +33,7 @@
 
 ## 2. Backup Plan (If Live Wi-Fi or Browser Session Lags)
 1. **Localhost Fallback:** Run `npm --prefix web run dev` (`http://localhost:3005`) backed by the same Supabase `gharpilot-ai` instance or local Next.js production server (`npm --prefix web run start`).
-2. **Offline Screenshots:** Fall back directly to embedded slides in `submission/GharPilot-AI-Pitch-Deck.pptx` (`desktop-home.png`, `desktop-app.png`, `desktop-assistant.png`, `desktop-merchant.png`, `mobile-home.png`).
+2. **Offline Screenshots:** Fall back directly to embedded screenshots in `submission/GharPilot-AI-Pitch-Deck.pptx` and updated hero captures (`prod-redesigned-desktop-hero.png`, `prod-redesigned-mobile-hero.png`).
 3. **MCP Terminal Fallback:** Show `verify-nitrocloud-mcp.mjs` JSON output proving live `16 tools`, `4 widget HTMLs`, Bearer auth denial (`MCP_DEMO_MODE=false`), and placed order receipt over `/sse`.
 
 ---
