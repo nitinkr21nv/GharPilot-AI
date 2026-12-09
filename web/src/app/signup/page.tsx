@@ -70,12 +70,12 @@ export default function SignupPage() {
               Set your household pantry once.
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[#CFE0D7]">
-              Every new household receives isolated Postgres row-level security, deterministic budget protection, and local kirana ordering.
+              Private household budget guardrails, weekly essentials planning, and simulated local kirana ordering.
             </p>
           </div>
           <div className="mt-10 flex items-center gap-2 border-t border-white/15 pt-6 text-xs text-[#D5E3DC]">
             <ShieldCheck className="h-4 w-4 text-[#F3C969]" aria-hidden="true" />
-            <span>New registrations are locked to consumer role by database policy</span>
+            <span>Your household data stays private to your account</span>
           </div>
         </aside>
 

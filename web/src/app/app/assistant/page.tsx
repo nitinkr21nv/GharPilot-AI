@@ -53,9 +53,9 @@ interface CatalogItem {
 
 const SOURCE_LABELS: Record<string, string> = {
   on_device_qwen: 'On-Device Qwen2.5-0.5B',
-  deterministic_engine: 'Deterministic Pantry Engine',
-  deterministic_fallback: 'Deterministic Pantry Engine',
-  semantic_minilm: 'MiniLM-L6-v2 Semantic Match',
+  deterministic_engine: 'GharPilot Grocery Engine',
+  deterministic_fallback: 'GharPilot Grocery Engine',
+  semantic_minilm: 'Smart Semantic Search',
 };
 
 const QUICK_PROMPTS = [
@@ -88,13 +88,13 @@ export default function AssistantPage() {
   const [miniLmState, setMiniLmState] = useState<ModelLoadProgress>({
     status: 'idle',
     progressPct: 0,
-    message: 'Optional client-side semantic matcher (~23MB ONNX)',
+    message: 'Optional smart product search (~23MB download)',
     modelId: SEMANTIC_MODEL_ID,
   });
   const [qwenState, setQwenState] = useState<ModelLoadProgress>({
     status: 'idle',
     progressPct: 0,
-    message: 'Optional client-side explanation model (~350MB ONNX)',
+    message: 'Optional enhanced summaries (~350MB download)',
     modelId: INSTRUCT_MODEL_ID,
   });
   const [mcpCopied, setMcpCopied] = useState<'url' | 'token' | null>(null);
@@ -248,8 +248,8 @@ export default function AssistantPage() {
   return (
     <AppShell
       mode="consumer"
-      title="Household AI & MCP Copilot"
-      subtitle="Bilingual English/Hindi assistant backed by deterministic ledger tools and optional browser ONNX models."
+      title="Kitchen Assistant"
+      subtitle="Ask in English or Hindi to check your budget, mark staples low stock, or prepare your next basket."
     >
       {actionError && <FeedbackBanner kind="error" message={actionError} />}
 
@@ -262,7 +262,7 @@ export default function AssistantPage() {
               <span>Authorized Household Chat</span>
             </span>
             <StatusPill
-              label={qwenState.status === 'ready' ? 'Qwen2.5-0.5B Active' : 'Deterministic Engine Active'}
+              label={qwenState.status === 'ready' ? 'Enhanced Local Mode' : 'Instant Assistant Active'}
               tone={qwenState.status === 'ready' ? 'success' : 'neutral'}
             />
           </div>
@@ -350,13 +350,13 @@ export default function AssistantPage() {
               <div className="flex items-center gap-2">
                 <Cpu className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
                 <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold">
-                  Browser Open-Weight AI
+                  On-Device AI Options
                 </h2>
               </div>
-              <StatusPill label="Zero Paid APIs" tone="success" />
+              <StatusPill label="Free & Private" tone="success" />
             </div>
             <p className="text-xs leading-relaxed text-[var(--color-muted-foreground)]">
-              Opt-in client ONNX models download directly into your browser cache (Apache-2.0 licensed). Deterministic pantry logic runs instantly even without loading models.
+              Optionally download open-weight models into your browser cache. Everything works instantly even without downloading them.
             </p>
 
             {/* MiniLM */}
@@ -390,7 +390,7 @@ export default function AssistantPage() {
             <div className="ledger-row p-3.5 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs font-semibold">Qwen2.5-0.5B-Instruct (ONNX Summaries)</div>
+                  <div className="text-xs font-semibold">Qwen2.5-0.5B-Instruct (Reply Enhancer)</div>
                   <div className="text-[11px] text-[var(--color-muted-foreground)]">{qwenState.message}</div>
                 </div>
                 <button
@@ -468,42 +468,44 @@ export default function AssistantPage() {
             </div>
           </div>
 
-          <div className="ledger-panel space-y-2.5 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-[family-name:var(--font-display)] text-base font-semibold">
-                NitroStack MCP Connection
-              </h2>
-              <StatusPill label="RLS Bearer Auth" tone="success" />
+          <details className="ledger-panel p-5">
+            <summary className="flex cursor-pointer items-center justify-between gap-2 list-none">
+              <span className="font-[family-name:var(--font-display)] text-base font-semibold">
+                For judges &amp; developers — NitroStack MCP
+              </span>
+              <StatusPill label="Bearer Auth Enforced" tone="success" />
+            </summary>
+            <div className="mt-3 space-y-2.5">
+              <p className="text-xs leading-relaxed text-[var(--color-muted-foreground)]">
+                Connect NitroStudio or an MCP client over SSE using your personal session token (`MCP_DEMO_MODE=false` enforced; no shared privileged credentials exposed).
+              </p>
+              <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 font-mono text-[11px] break-all">
+                {liveMcpSseUrl}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(liveMcpSseUrl);
+                    setMcpCopied('url');
+                    setTimeout(() => setMcpCopied(null), 2000);
+                  }}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-semibold hover:bg-[#EDF3EF]"
+                >
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{mcpCopied === 'url' ? 'Copied Endpoint' : 'Copy MCP SSE URL'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopySessionBearer}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--color-secondary)]"
+                >
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{mcpCopied === 'token' ? 'Copied Session Token' : 'Copy My Session Token'}</span>
+                </button>
+              </div>
             </div>
-            <p className="text-xs leading-relaxed text-[var(--color-muted-foreground)]">
-              Connect NitroStudio or an MCP client over SSE using your isolated session&apos;s Supabase Bearer token (`MCP_DEMO_MODE=false` enforced).
-            </p>
-            <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 font-mono text-[11px] break-all">
-              {liveMcpSseUrl}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(liveMcpSseUrl);
-                  setMcpCopied('url');
-                  setTimeout(() => setMcpCopied(null), 2000);
-                }}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-semibold hover:bg-[#EDF3EF]"
-              >
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{mcpCopied === 'url' ? 'Copied Endpoint' : 'Copy MCP SSE URL'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleCopySessionBearer}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--color-secondary)]"
-              >
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{mcpCopied === 'token' ? 'Copied Bearer JWT' : 'Copy My Session Bearer JWT'}</span>
-              </button>
-            </div>
-          </div>
+          </details>
         </aside>
       </div>
     </AppShell>

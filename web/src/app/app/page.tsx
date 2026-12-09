@@ -279,7 +279,7 @@ export default function ConsumerAppPage() {
 
   if (loading) {
     return (
-      <AppShell mode="consumer" title="Household Command Center" subtitle="Loading pantry and budget ledger...">
+      <AppShell mode="consumer" title="Overview" subtitle="Loading your home pantry and grocery budget...">
         <div className="space-y-4">
           <div className="h-40 animate-pulse rounded-2xl bg-[#E7EFEA]" />
           <div className="grid gap-6 lg:grid-cols-12">
@@ -336,7 +336,7 @@ export default function ConsumerAppPage() {
     <AppShell
       mode="consumer"
       title={household.name}
-      subtitle={`${household.member_count} members · ${household.dietary_preferences.join(', ') || 'Balanced diet'}${household.is_demo ? ' · Isolated Demo Sandbox' : ''}`}
+      subtitle={`${household.member_count} members · ${household.dietary_preferences.join(', ') || 'Balanced diet'}${household.is_demo ? ' · Personal Demo' : ''}`}
       userLabel={data.user?.email}
       headerAction={
         <Link
@@ -405,7 +405,7 @@ export default function ConsumerAppPage() {
                   {formatInr(ledger.remainingMonthlyPaise)}
                 </div>
                 <div className="tabular-ledger text-xs text-[#D5E3DC]">
-                  of {formatInr(ledger.monthlyCapPaise)} ({utilization}% used · Cycle cap {formatInr(ledger.effectiveCycleCapPaise)})
+                  of {formatInr(ledger.monthlyCapPaise)} ({utilization}% used · Weekly grocery budget {formatInr(ledger.effectiveCycleCapPaise)})
                 </div>
               </div>
             </div>
@@ -444,7 +444,7 @@ export default function ConsumerAppPage() {
                 )}
               </div>
               <Link href="/app/insights" className="font-semibold text-[#F3C969] hover:underline">
-                View Ledger & Analytics
+                View Spending
               </Link>
             </div>
           </div>
@@ -505,16 +505,16 @@ export default function ConsumerAppPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 id="basket-heading" className="font-[family-name:var(--font-display)] text-xl font-semibold">
-                  Smart Replenishment Basket
+                  Your Smart Basket
                 </h2>
                 <p className="text-xs text-[var(--color-muted-foreground)]">
-                  Generated from burn-rate due items and enforced deterministically against your INR cap
+                  Prepared from staples due soon and kept inside your grocery budget
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="number"
-                  placeholder="Cycle cap ₹"
+                  placeholder="Basket budget ₹"
                   aria-label="Optional cycle budget cap in INR"
                   value={customCapInr}
                   onChange={(e) => setCustomCapInr(e.target.value)}
@@ -530,13 +530,13 @@ export default function ConsumerAppPage() {
                         target_budget_inr: customCapInr ? Number(customCapInr) : undefined,
                       },
                       'generate',
-                      'Generated personalized Smart Basket from due essentials.'
+                      'Prepared your grocery basket from staples due soon.'
                     )
                   }
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--color-secondary)] disabled:opacity-60"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{busy === 'generate' ? 'Building...' : 'Generate Smart Basket'}</span>
+                  <span>{busy === 'generate' ? 'Building...' : 'Build My Grocery Basket'}</span>
                 </button>
               </div>
             </div>
@@ -739,7 +739,7 @@ export default function ConsumerAppPage() {
                             target_budget_inr: customCapInr ? Number(customCapInr) : undefined,
                           },
                           'optimize',
-                          'Ran 3-phase deterministic budget optimizer.'
+                          'Balanced basket to fit inside your grocery budget.'
                         )
                       }
                       className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-white px-3.5 py-2 text-xs font-semibold hover:bg-[#F2EFE7]"
@@ -782,10 +782,10 @@ export default function ConsumerAppPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 id="pantry-heading" className="font-[family-name:var(--font-display)] text-xl font-semibold">
-                  Pantry Burn-Rate Radar
+                  My Pantry
                 </h2>
                 <p className="text-xs text-[var(--color-muted-foreground)]">
-                  One-tap stock signals calibrate cycle dates without barcode scanning
+                  Tap Low or Plenty to keep refill dates accurate without barcode scanning
                 </p>
               </div>
             </div>

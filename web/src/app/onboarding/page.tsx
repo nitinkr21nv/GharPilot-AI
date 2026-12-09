@@ -345,7 +345,7 @@ export default function OnboardingPage() {
                   Monthly Budget Guardrail & Cadence
                 </h2>
                 <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-                  All currency math runs in exact integer paise—baskets exceeding your cycle cap trigger explainable swaps before approval.
+                  Baskets exceeding your weekly grocery budget suggest affordable swaps before you approve.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -459,7 +459,7 @@ export default function OnboardingPage() {
               <div className="rounded-xl border border-[#CBE0D5] bg-[#EDF6F1] p-4 text-xs text-[#113D2F] space-y-1">
                 <div className="font-semibold">Summary Ready</div>
                 <div>
-                  {name} ({memberCount} members) · Monthly cap ₹{monthlyBudgetInr.toLocaleString('en-IN')} · Cycle cap ₹{cycleBudgetInr.toLocaleString('en-IN')} · {cadence.replace(/_/g, ' ')}
+                  {name} ({memberCount} members) · Monthly budget ₹{monthlyBudgetInr.toLocaleString('en-IN')} · Cycle budget ₹{cycleBudgetInr.toLocaleString('en-IN')} · {cadence.replace(/_/g, ' ')}
                   {chosenMerchant ? ` · ${chosenMerchant.store_name}` : ''}
                 </div>
               </div>
@@ -494,7 +494,7 @@ export default function OnboardingPage() {
                 className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--color-secondary)] disabled:opacity-60"
               >
                 <Check className="h-4 w-4" aria-hidden="true" />
-                <span>{saving ? 'Saving Pantry...' : 'Finish & Open Command Center'}</span>
+                <span>{saving ? 'Saving Pantry...' : 'Finish & Open Overview'}</span>
               </button>
             )}
           </div>
